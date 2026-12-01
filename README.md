@@ -1,6 +1,6 @@
 # 🇫🇷 法语发音通关站 · 8模块痛点重组版 (Bonjour Sons)
 
-> **在线体验地址 / Live Demo**：[https://bonjoursons.netlify.app](https://bonjoursons.netlify.app)
+> **在线体验地址 / Live Demo**：[https://parlons-francaisca.netlify.app](https://parlons-francaisca.netlify.app)
 
 ---
 
