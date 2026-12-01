@@ -1,0 +1,2827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>法语发音通关站 · 8模块痛点重组版</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            frblue: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              200: '#BFDBFE',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              800: '#1E40AF',
+              900: '#1E3A8A',
+            },
+            coral: {
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              200: '#FED7AA',
+              500: '#F97316',
+              600: '#EA580C',
+              700: '#C2410C',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style id="app-custom-style">
+    html { scroll-behavior: smooth; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.55); }
+      70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(234, 88, 12, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(234, 88, 12, 0); }
+    }
+    .recording-pulse { animation: pulse-ring 1.4s infinite; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-36 selection:bg-frblue-100 selection:text-frblue-900">
+
+  <!-- ==================== TOP STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-2.5">
+      <!-- Top Row: Brand + Controls -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-frblue-800 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+              FR
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">法语发音通关站</h1>
+                <span class="px-2 py-0.5 rounded-md bg-coral-100 text-coral-700 text-[11px] font-bold">8模块痛点重组版</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">底层规则前置 · 易混音同屏对打 · 听辨自测与跟读对比</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Audio Controls: Voice Selector + Speed Toggle -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- Irregular Highlight Toggle -->
+          <button id="btn-toggle-irreg" onclick="toggleIrregularHighlight()"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 shrink-0"
+            title="切换是否高亮显示所有破规/特例词">
+            <span>⚠️ 特例高亮:</span>
+            <span id="irreg-toggle-state" class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px]">开</span>
+          </button>
+
+          <!-- TTS Engine Toggle (AI Natural vs Local Browser) -->
+          <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0">
+            <button onclick="setAudioEngine('ai')" id="engine-ai"
+              class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all bg-frblue-800 text-white shadow-sm">
+              ✨ AI 真人音
+            </button>
+            <button onclick="setAudioEngine('local')" id="engine-local"
+              class="px-2.5 py-1 text-xs font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-800">
+              ⚡ 本地引擎
+            </button>
+          </div>
+
+          <!-- AI Voice Selector (Shown in AI mode) -->
+          <div id="ai-voice-wrap" class="flex items-center gap-1.5 bg-frblue-50/80 px-2.5 py-1.5 rounded-xl border border-frblue-200/80 flex-1 sm:flex-none min-w-[185px]">
+            <span class="text-xs text-frblue-700 shrink-0">🎙️</span>
+            <select id="ai-voice-select" onchange="onAiVoiceChange(this.value)" aria-label="选择AI法语声线"
+              class="bg-transparent text-xs font-semibold text-frblue-900 focus:outline-none w-full truncate cursor-pointer">
+              <option value="Aoede|fr-FR">🇫🇷 法国标准 · Aoede（清晰女声）</option>
+              <option value="Kore|fr-FR">🇫🇷 法国标准 · Kore（沉稳女声）</option>
+              <option value="Charon|fr-FR">🇫🇷 法国标准 · Charon（标准男声）</option>
+              <option value="Aoede|fr-CA">🇨🇦 魁北克 · Aoede（清晰女声）</option>
+              <option value="Charon|fr-CA">🇨🇦 魁北克 · Charon（标准男声）</option>
+            </select>
+            <button onclick="openApiKeyModal()" title="外网部署可选配置 Gemini API Key"
+              class="shrink-0 px-1.5 py-0.5 rounded-lg bg-white/90 hover:bg-frblue-100 text-frblue-800 border border-frblue-200 text-[11px] font-bold transition-colors">
+              🔑
+            </button>
+          </div>
+
+          <!-- Local Browser Voice Selector (Shown in Local mode) -->
+          <div id="local-voice-wrap" class="hidden flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200/80 flex-1 sm:flex-none min-w-[170px]">
+            <span class="text-xs text-slate-500 shrink-0">🗣️</span>
+            <select id="voice-select" onchange="onVoiceChange(this.value)" aria-label="选择法语语音包"
+              class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none w-full truncate cursor-pointer">
+              <option value="">正在加载法语语音...</option>
+            </select>
+          </div>
+
+          <!-- Speed Toggle -->
+          <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0">
+            <button onclick="setSpeed(1.0)" id="speed-1"
+              class="px-2.5 sm:px-3 py-1 text-xs font-semibold rounded-lg transition-all bg-white text-frblue-800 shadow-sm">
+              正常 1.0x
+            </button>
+            <button onclick="setSpeed(0.65)" id="speed-065"
+              class="px-2.5 sm:px-3 py-1 text-xs font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-800">
+              慢速 0.65x
+            </button>
+          </div>
+
+          <!-- Optional AI Key Settings Button -->
+          <button onclick="openApiKeyModal()"
+            class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 text-xs font-semibold transition-all shrink-0"
+            title="配置 Gemini API Key 以在外网启用 AI 真人音">
+            <span>🔑</span>
+            <span class="hidden sm:inline">AI 密钥</span>
+          </button>
+
+          <!-- Changelog Button (Added) -->
+          <button onclick="openChangelogModal()"
+            class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-frblue-50 hover:bg-frblue-100 text-frblue-800 border border-frblue-200/80 text-xs font-bold transition-all shrink-0"
+            title="查看网站更新日志">
+            <span>📋</span>
+            <span>更新日志</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Voice Status Notice -->
+      <div id="voice-notice" class="hidden mt-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between gap-2">
+        <span id="voice-notice-text"></span>
+        <button onclick="document.getElementById('voice-notice').classList.add('hidden')" class="text-amber-700 font-bold px-1">✕</button>
+      </div>
+
+      <!-- 8 Modules Switcher -->
+      <nav id="module-nav" class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated by JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main id="app-content" class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+    <!-- Dynamically populated -->
+  </main>
+
+  <!-- ==================== IRREGULAR WORD INFO POPOVER MODAL ==================== -->
+  <div id="irreg-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4" onclick="if(event.target===this) closeIrregModal()">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-amber-200 animate-[fadeIn_0.15s_ease-out]">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold mb-1">⚠️ 特殊发音 · 破规解析</span>
+          <div class="flex items-center gap-2">
+            <h3 id="im-word" class="text-xl font-extrabold text-slate-900"></h3>
+            <span id="im-ipa" class="px-2 py-0.5 rounded-lg bg-slate-100 text-frblue-800 font-mono text-sm font-bold"></span>
+          </div>
+        </div>
+        <button onclick="closeIrregModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+      </div>
+      <div class="mt-3 space-y-2.5 text-sm">
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-900">
+          <div class="text-xs font-bold text-rose-700 mb-0.5">❌ 常见误读</div>
+          <div id="im-wrong" class="font-medium"></div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-950">
+          <div class="text-xs font-bold text-emerald-700 mb-0.5">✅ 破规要点</div>
+          <div id="im-reason" class="leading-relaxed"></div>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button id="im-speak-btn" class="px-4 py-2 rounded-xl bg-frblue-800 hover:bg-frblue-900 text-white text-xs font-semibold">
+          🔊 听标准发音
+        </button>
+        <button onclick="closeIrregModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+          知道了
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AI API KEY & VOICE TIPS MODAL ==================== -->
+  <div id="apikey-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4" onclick="if(event.target===this) closeApiKeyModal()">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-frblue-200">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-md bg-frblue-100 text-frblue-800 text-[11px] font-bold mb-1">🎙️ 提升外网发音自然度</span>
+          <h3 class="text-lg font-extrabold text-slate-900">配置 AI 真人音 / 拟真声线</h3>
+        </div>
+        <button onclick="closeApiKeyModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+      </div>
+      <div class="mt-3 space-y-3 text-xs sm:text-sm text-slate-600">
+        <div class="p-3 rounded-xl bg-frblue-50/70 border border-frblue-100 space-y-1">
+          <div class="font-bold text-frblue-900">💡 方案 A：免密钥听拟真声线（推荐）</div>
+          <p class="leading-relaxed">使用 <strong>Microsoft Edge</strong> 打开本站，可免费调用微软神经拟真法语声线（如 <em>Denise / Sylvie Natural</em>）；或在 Mac/iPhone 系统语音中免费下载法语「增强版」声线。</p>
+        </div>
+        <div class="space-y-1.5">
+          <label for="gemini-key-input" class="block font-bold text-slate-800">🔑 方案 B：填入 Gemini API Key（仅存当前浏览器本地）</label>
+          <input id="gemini-key-input" type="password" placeholder="粘贴你的 Google AI Studio API Key (AIza...)"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-frblue-600" />
+          <p class="text-[11px] text-slate-400">留空并保存将清除本地密钥，外网访问时自动使用本地引擎秒播。</p>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button onclick="closeApiKeyModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">取消</button>
+        <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-frblue-800 hover:bg-frblue-900 text-white text-xs font-semibold">保存并应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CHANGELOG MODAL (ADDED) ==================== -->
+  <div id="changelog-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4" onclick="if(event.target===this) closeChangelogModal()">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[82vh] flex flex-col shadow-xl border border-frblue-200">
+      <div class="flex items-start justify-between gap-3 p-5 pb-3 border-b border-slate-100 shrink-0">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-md bg-frblue-100 text-frblue-800 text-[11px] font-bold mb-1">🚀 网站迭代记录</span>
+          <h3 class="text-lg font-extrabold text-slate-900">更新日志（Changelog）</h3>
+          <p class="text-xs text-slate-500 mt-0.5">记录每次功能升级、语音体验优化与词库扩充</p>
+        </div>
+        <button onclick="closeChangelogModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+      </div>
+      <div id="changelog-list" class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <!-- Populated by JS -->
+      </div>
+      <div class="p-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0 bg-slate-50/60 rounded-b-2xl">
+        <span class="text-[11px] text-slate-400">按时间倒序排列 · 持续完善法语学习体验</span>
+        <button onclick="closeChangelogModal()" class="px-4 py-2 rounded-xl bg-frblue-800 hover:bg-frblue-900 text-white text-xs font-semibold">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING RECORD & COMPARE BAR ==================== -->
+  <div class="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_24px_rgba(15,23,42,0.08)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <!-- Current Practicing Item -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="audio-status-icon" class="w-9 h-9 rounded-xl bg-frblue-50 border border-frblue-200 text-frblue-800 flex items-center justify-center text-base shrink-0">
+            🎧
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">当前跟读练习</span>
+              <span id="tts-loading-badge" class="hidden px-1.5 py-0.5 rounded bg-frblue-100 text-frblue-800 text-[10px] font-bold animate-pulse">⏳ 正在生成 AI 真人音...</span>
+            </div>
+            <div id="last-spoken-label" class="text-sm font-bold text-slate-900 truncate">点击页面任意法语词句，即可同步到此处练习</div>
+          </div>
+        </div>
+
+        <!-- 3 Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <span id="rec-status" class="text-xs text-slate-500 hidden lg:inline mr-1"></span>
+          <button id="btn-replay-last" onclick="replayLastSpoken()" disabled
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-frblue-50 hover:bg-frblue-100 disabled:opacity-40 text-frblue-800 border border-frblue-200 text-xs font-semibold transition-all active:scale-95">
+            <span>🔊</span>
+            <span>播原声</span>
+          </button>
+          <button id="btn-record" onclick="toggleRecording()"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-coral-50 hover:bg-coral-100 text-coral-700 border border-coral-200 text-xs font-semibold transition-all active:scale-95">
+            <span id="rec-dot" class="w-2.5 h-2.5 rounded-full bg-coral-600"></span>
+            <span id="rec-btn-text">🎙️ 录音</span>
+          </button>
+          <button id="btn-compare" onclick="playAlternateCompare()" disabled
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-frblue-800 hover:bg-frblue-900 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-semibold transition-all active:scale-95">
+            <span>🔁</span>
+            <span>原声+我的录音交替对比</span>
+          </button>
+        </div>
+      </div>
+      <!-- Graceful Mic Error / Info -->
+      <div id="rec-error" class="hidden mt-1.5 text-xs text-coral-700 bg-coral-50 px-3 py-1.5 rounded-lg border border-coral-200"></div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /* ==========================================================================
+       1. UTILITIES
+       ========================================================================== */
+    function escAttr(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    /* ==========================================================================
+       1.5 CHANGELOG DATA (每次更新在此数组最前面新增一条记录即可)
+       ========================================================================== */
+    const CHANGELOG_DATA = [
+      {
+        version: 'v1.4',
+        date: '2026-11-30',
+        title: '新增公开「📋 更新日志」与公网语音秒切优化',
+        latest: true,
+        items: [
+          { tag: '新增', text: '顶部工具栏新增「📋 更新日志」按钮与版本记录弹窗，方便浏览者随时查看网站迭代历史。' },
+          { tag: '优化', text: '公网访问未配置 API Key 时自动切换本地引擎秒播，并优先匹配系统增强/拟真法语声线。' },
+          { tag: '优化', text: '移除冗余导出按钮，保持正式展示页面的清爽专业观感。' }
+        ]
+      },
+      {
+        version: 'v1.3',
+        date: '2026-11-30',
+        title: '新增「⚠️ 特例词库」专区与全局破规词高亮',
+        latest: false,
+        items: [
+          { tag: '新增', text: '上线独立「⚠️ 特例词库」模块，按 5 大类别系统整理考题高频破规词（femme, monsieur, des œufs, ville 等）。' },
+          { tag: '新增', text: '新增顶部「⚠️ 特例高亮」开关与点击弹窗解析，支持查看常见误读与破规要点。' },
+          { tag: '新增', text: '加入「特例排雷小测（3 选 1）」，作答后自动朗读验证。' }
+        ]
+      },
+      {
+        version: 'v1.2',
+        date: '2026-11-29',
+        title: '全站升级单元「核心重点 + 易混避坑」速览卡',
+        latest: false,
+        items: [
+          { tag: '内容', text: '为 M1 至 M8 每个模块顶部增设红字标重点与易混淆避坑提示卡，学习前先抓核心规律。' },
+          { tag: '优化', text: '完善清浊辅音对打矩阵、鼻腔元音破坏规则提示及字母 x 17 词归类挑战。' }
+        ]
+      },
+      {
+        version: 'v1.1',
+        date: '2026-11-28',
+        title: '8模块痛点重组版正式上线',
+        latest: false,
+        items: [
+          { tag: '新增', text: '按中国学习者发音痛点重组 M1–M8 课程体系，支持 1.0x 正常语速与 0.65x 慢速清晰跟读。' },
+          { tag: '新增', text: '底部常驻跟读对比栏，支持麦克风录音与「原声 + 我的录音」自动交替对比。' }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       2. MODULE METADATA & COMPLETE DATA
+       ========================================================================== */
+    const MODULES = [
+      { id: 'M1', short: '底层规则与字母表', title: 'M1 · 底层规则与字母表' },
+      { id: 'M2', short: '口腔元音(上)', title: 'M2 · 口腔元音（上）：基础音与“三个 e”' },
+      { id: 'M3', short: '口腔元音(下)', title: 'M3 · 口腔元音（下）：圆唇开闭对立' },
+      { id: 'M4', short: '6对清浊辅音', title: 'M4 · 辅音全家桶：6 对清浊直接对打' },
+      { id: 'M5', short: '4个鼻腔元音', title: 'M5 · 法语灵魂：4 个鼻腔元音' },
+      { id: 'M6', short: '半元音+辅音群', title: 'M6 · 连缀与滑动：半元音 + 辅音群' },
+      { id: 'M7', short: 'h、x与联诵连音', title: 'M7 · 句子流与特例：h、x、联诵与连音' },
+      { id: 'M8', short: '实战竞技场', title: 'M8 · 实战竞技场：数字、词汇与绕口令' },
+      { id: 'IRREG', short: '⚠️ 特例词库', title: '⚠️ 特殊发音（破规词）总表与排雷小测', special: true }
+    ];
+
+    /* ==========================================================================
+       2.2 MODULE KEY POINTS & PITFALLS (RED HIGHLIGHTED)
+       ========================================================================== */
+    const MODULE_NOTES = {
+      M1: {
+        focus: [
+          '法语重音永远落在单词或节奏组的<span class="text-red-600 font-bold">最后一个音节</span>。',
+          '绝大多数词末辅音不发音，通常只有 <span class="text-red-600 font-bold">c, f, l, r</span> 在词末发音。'
+        ],
+        confuse: [
+          '字母 <span class="text-red-600 font-bold">G [ʒe] 与 J [ʒi]</span> 的读音刚好与英语相反，极易念反。',
+          '<span class="text-red-600 font-bold">E [ə]、I [i]、U [y]</span> 切忌按英语字母读音来念；<span class="text-red-600 font-bold">R [ɛ:r]</span> 需用小舌音而非英语卷舌音。'
+        ]
+      },
+      M2: {
+        focus: [
+          '区分闭口 <span class="text-red-600 font-bold">[e]</span>（嘴角拉紧、开口小）与开口 <span class="text-red-600 font-bold">[ɛ]</span>（下巴放松、开口大）。',
+          '发 <span class="text-red-600 font-bold">[y]</span> 时保持 [i] 的舌位，同时双唇<span class="text-red-600 font-bold">用力向前撮圆</span>。'
+        ],
+        confuse: [
+          '<span class="text-red-600 font-bold">u [y] 与 ou [u]</span>（如 <em>puce</em> vs <em>pour</em>、<em>tu</em> vs <em>tout</em>）是中文母语者最高频的混音对。',
+          '警惕破规词：<span class="text-red-600 font-bold">femme 读 [fam]</span>（e 读 [a]），<span class="text-red-600 font-bold">août 读 [u]</span>（a 不发音）。'
+        ]
+      },
+      M3: {
+        focus: [
+          '<span class="text-red-600 font-bold">au / eau / ô</span> 以及词末开音节、[z] 音前的 o 均读闭口 <span class="text-red-600 font-bold">[o]</span>。',
+          '词末开音节和 [z] 音前的 eu / œu 读闭口 <span class="text-red-600 font-bold">[ø]</span>，闭音节中通常读开口 <span class="text-red-600 font-bold">[œ]</span>。'
+        ],
+        confuse: [
+          '<span class="text-red-600 font-bold">[o] vs [ɔ]</span>（如 <em>peau</em> vs <em>port</em>）与 <span class="text-red-600 font-bold">[ø] vs [œ]</span>（如 <em>peu</em> vs <em>peur</em>）的开口度极易混淆。',
+          '词末 <span class="text-red-600 font-bold">um 读 [ɔm]</span>（如 <em>minimum</em>）不发鼻音；c/g 后的 <span class="text-red-600 font-bold">ue 读 [œ]</span>（如 <em>accueil</em>）。'
+        ]
+      },
+      M4: {
+        focus: [
+          '法语清辅音 <span class="text-red-600 font-bold">p, t, k 绝对不送气</span>（不要喷气），浊辅音 <span class="text-red-600 font-bold">b, d, g 声带必须明显振动</span>。',
+          '单个字母 <span class="text-red-600 font-bold">s 夹在两个元音之间读浊音 [z]</span>（如 <em>rose</em>），两个 ss 才读清音 [s]。'
+        ],
+        confuse: [
+          '初学者极易把不送气的清辅音 <span class="text-red-600 font-bold">p/t/k 听成或读成 b/d/g</span>，必须成对对比听辨。',
+          '<span class="text-red-600 font-bold">c 和 g</span> 在 a/o/u 前读硬音 [k]/[g]，在 e/i/y 前读软音 <span class="text-red-600 font-bold">[s]/[ʒ]</span>；特例 <span class="text-red-600 font-bold">aigu</span> 的 u 要发音。'
+        ]
+      },
+      M5: {
+        focus: [
+          '发 4 个鼻腔元音时，<span class="text-red-600 font-bold">气流同时从口腔和鼻腔共鸣</span>，末尾<span class="text-red-600 font-bold">绝不能带出中文的 -n / -ng 尾音</span>。',
+          '魁北克法语仍清晰区分 <span class="text-red-600 font-bold">[ɛ̃] 与 [œ̃]</span>，备考加拿大 PR 建议保留撮唇区分。'
+        ],
+        confuse: [
+          '鼻腔组合后面如果再接<span class="text-red-600 font-bold">元音字母或 m/n，会立刻破坏鼻腔音</span>（如 <span class="text-red-600 font-bold">un [œ̃] vs une [yn]</span>）。',
+          '<span class="text-red-600 font-bold">e, i, y 后面的 en 读 [ɛ̃]</span>（如 <em>bien, moyen</em>）而非 [ɑ̃]；<span class="text-red-600 font-bold">examen</span> 词末也读 [ɛ̃]。'
+        ]
+      },
+      M6: {
+        focus: [
+          '半元音 <span class="text-red-600 font-bold">[j], [ɥ], [w]</span> 肌肉比对应元音更紧张，发音短促并<span class="text-red-600 font-bold">迅速滑向后方元音</span>。',
+          '13 个辅音群连缀时，两个辅音之间<span class="text-red-600 font-bold">绝对不能夹杂 [ə] 音</span>（如 <em>place</em> 读 [plas]，不能读成“普拉斯”）。'
+        ],
+        confuse: [
+          '<span class="text-red-600 font-bold">[ɥ]（如 <em>lui</em>）与 [w]（如 <em>oui</em>）</span> 口型极易混用，前者要保持 [y] 的紧撮圆唇。',
+          '<span class="text-red-600 font-bold">ill 在辅音后通常读 [ij]</span>（如 <em>famille</em>），但 <span class="text-red-600 font-bold">ville / mille / Lille 破规读 [il]</span>；两元音间的 y 拆为 <span class="text-red-600 font-bold">i + i</span>。'
+        ]
+      },
+      M7: {
+        focus: [
+          '分清<span class="text-red-600 font-bold">联诵（激活原本不发音的词末辅音）</span>与<span class="text-red-600 font-bold">连音（原本就发音的辅音自然连读）</span>。',
+          '牢记字母 <span class="text-red-600 font-bold">x 的 4 种发音</span>：一般 [ks]、词首 ex-+元音 [gz]、少数 [s]、词末多不发音。'
+        ],
+        confuse: [
+          '<span class="text-red-600 font-bold">哑音 h（如 <em>l\'homme, les hommes</em>）可省音联诵</span>；<span class="text-red-600 font-bold">嘘音 h（如 <em>le héros, les héros</em>）禁止省音和联诵</span>。',
+          '<span class="text-red-600 font-bold">ex- 接元音读浊音 [ɛgz]</span>（如 <em>exercice, exemple</em>），切勿受英语影响误读成清音 [ɛks]。'
+        ]
+      },
+      M8: {
+        focus: [
+          '每天刷一遍 <span class="text-red-600 font-bold">1–20 随机报数听写</span>，数字瞬间反应速度是 TEF/TCF 听力的核心得分点。',
+          '通过 40 词闪卡与 18 句绕口令，把前面学过的<span class="text-red-600 font-bold">单音规则转化为连贯语流</span>。'
+        ],
+        confuse: [
+          '数字高危词：<span class="text-red-600 font-bold">sept [sɛt]</span>（p 静音、t 发音）、<span class="text-red-600 font-bold">vingt [vɛ̃]</span>（g/t 均不发音）、<span class="text-red-600 font-bold">dix-huit [dizɥit]</span>（x 浊化读 [z]）。',
+          '绕口令与谚语特例：<span class="text-red-600 font-bold">monsieur [məsjø]</span>、<span class="text-red-600 font-bold">des œufs [dezø]</span>、<span class="text-red-600 font-bold">les bœufs [lebø]</span>、<span class="text-red-600 font-bold">mœurs [mœrs]</span>。'
+        ]
+      }
+    };
+
+    /* ==========================================================================
+       2.5 IRREGULAR / RULE-BREAKING PRONUNCIATION DATA
+       ========================================================================== */
+    const IRREGULAR_GROUPS = [
+      {
+        id: 'A',
+        title: 'A. 元音破规（最容易按拼写读错）',
+        items: [
+          { word: 'femme', ipa: '[fam]', wrong: '易误读为 [fɛm]', reason: '字母 e 在 mm 前破规读 [a]，而非 [ɛ]。' },
+          { word: 'monsieur', ipa: '[məsjø]', wrong: '易误读为 [mɔ̃sjœr]', reason: '超级特例：on 破规读 [ə]，词末 r 不发音，eu 读闭口 [ø]。' },
+          { word: 'août', ipa: '[u]', wrong: '易误读为 [aut]', reason: '字母 a 完全不发音，aoû 整体读 [u]（部分地区词末 t 发音）。' },
+          { word: 'quai', ipa: '[ke]', wrong: '易误读为开口 [kɛ]', reason: '少数词末 ai 破规读闭口 [e]，而非通常的开口 [ɛ]。' },
+          { word: 'minimum', ipa: '[minimɔm]', wrong: '易误读为鼻腔音 [minimœ̃]', reason: '拉丁外来词，词末 um 读 [ɔm]，不发鼻腔元音 [œ̃]。' },
+          { word: 'examen', ipa: '[ɛgzamɛ̃]', wrong: '易误读为 [ɛksamɑ̃]', reason: '双重特例：ex 接元音读 [ɛgz]，词末 en 破规读 [ɛ̃] 而非 [ɑ̃]。' },
+          { word: 'maïs', ipa: '[mais]', wrong: '易误把 aï 连读为 [ɛ]', reason: '分音符 ¨ 强制拆开两个元音，a 和 i 分别清晰发音，且词末 s 发音。' },
+          { word: 'Noël', ipa: '[nɔɛl]', wrong: '易误把 oë 合并', reason: '分音符 ¨ 强制拆开 o [ɔ] 和 ë [ɛ] 分别发音。' }
+        ]
+      },
+      {
+        id: 'B',
+        title: 'B. 单复数大变音（词形只加 s，读音大变）',
+        items: [
+          { word: 'œuf', display: 'œuf → œufs', speak: 'un œuf, des œufs', ipa: '[œf] → [ø]', wrong: '复数误把 f 读出来', reason: '单数 f 发音且元音开口 [œ]；复数 f 和 s 全不发音，元音变为闭口 [ø]。' },
+          { word: 'bœuf', display: 'bœuf → bœufs', speak: 'un bœuf, des bœufs', ipa: '[bœf] → [bø]', wrong: '复数误把 f 读出来', reason: '单数 f 发音且元音开口 [œ]；复数 f 和 s 全不发音，元音变为闭口 [ø]。' }
+        ]
+      },
+      {
+        id: 'C',
+        title: 'C. 辅音与字母组合破规',
+        items: [
+          { word: 'technique', ipa: '[tɛknik]', wrong: '易误把 ch 读成 [ʃ]', reason: '希腊语源词，字母组合 ch 破规读 [k] 而非 [ʃ]。' },
+          { word: 'archéologie', ipa: '[arkeɔlɔʒi]', wrong: '易误把 ch 读成 [ʃ]', reason: '希腊语源词，字母组合 ch 破规读 [k] 而非 [ʃ]。' },
+          { word: 'ville', ipa: '[vil]', wrong: '易误读为 [vij]', reason: '辅音后 ill 破规读 [il]，不读半元音 [ij]（同族特例：mille, Lille）。' },
+          { word: 'mille', ipa: '[mil]', wrong: '易误读为 [mij]', reason: '辅音后 ill 破规读 [il]，不读 [ij]。' },
+          { word: 'Lille', ipa: '[lil]', wrong: '易误读为 [lij]', reason: '法国城市名，辅音后 ill 破规读 [il]，不读 [ij]。' },
+          { word: 'aigu', ipa: '[egy]', wrong: '易误把 u 静音读成 [eg]', reason: 'gu 后的 u 破规发音读 [y]（不像 guerre 中 u 仅起硬音作用而静音）。' },
+          { word: 'aiguilles', ipa: '[egɥij]', wrong: '易误把 u 静音', reason: 'gu 后的 u 破规发音，与 i 构成半元音 [ɥi]。' },
+          { word: 'accueil', ipa: '[akœj]', wrong: '易误读为 [akɥɛj]', reason: '在 c 或 g 后面，为了保持硬音，eu 倒装拼写为 ue，仍读 [œ]。' },
+          { word: 'orgueil', ipa: '[ɔrgœj]', wrong: '易误读为 [ɔrgɥɛj]', reason: 'g 后倒装拼写 ue 破规读 [œ]，il 读 [j]。' },
+          { word: 'œil', ipa: '[œj]', wrong: '易误读为 [ɔil]', reason: '特殊合字拼写 œil 直接读 [œj]。' },
+          { word: 'initiative', ipa: '[inisjativ]', wrong: '易误把第二个 t 读成 [t]', reason: '字母组合 ti 后接元音字母时，t 破规读 [s]。' },
+          { word: 'partiel', ipa: '[parsjɛl]', wrong: '易误把 t 读成 [t]', reason: '字母组合 ti 后接元音字母时，t 破规读 [s]。' },
+          { word: 'coq', ipa: '[kɔk]', wrong: '易误以为词末 q 不发音', reason: '字母 q 单独出现在词末时直接发音读 [k]。' }
+        ]
+      },
+      {
+        id: 'D',
+        title: 'D. 数字与词末辅音特例',
+        items: [
+          { word: 'sept', ipa: '[sɛt]', wrong: '易误把 p 读出来或省略 t', reason: '字母 p 完全不发音，词末 t 必须清晰发音。' },
+          { word: 'six', ipa: '[sis]', wrong: '易误读为 [siks]', reason: '单独读时 x 读 [s]；但在辅音前常静音，联诵时读 [z]。' },
+          { word: 'dix', ipa: '[dis]', wrong: '易误读为 [diks]', reason: '单独读时 x 读 [s]；在 dix-huit [dizɥit]、dix-neuf [diznœf] 中联诵读 [z]。' },
+          { word: 'dix-huit', ipa: '[dizɥit]', wrong: '易误读为 [disɥit]', reason: 'dix 中的 x 与 huit 联诵，浊化读 [z]。' },
+          { word: 'dix-neuf', ipa: '[diznœf]', wrong: '易误读为 [disnœf]', reason: 'dix 中的 x 在浊辅音 n 前浊化读 [z]。' },
+          { word: 'vingt', ipa: '[vɛ̃]', wrong: '易误把 g 或 t 读出来', reason: '单读 20 时，词末 g 和 t 均不发音（但在 21–29 中 t 发音）。' },
+          { word: 'paix', ipa: '[pɛ]', wrong: '易误把词末 x 读成 [ks]', reason: '词末 x 绝大多数情况下不发音（同族：vieux, toux, mieux）。' },
+          { word: 'vieux', ipa: '[vjø]', wrong: '易误把词末 x 读出来', reason: '词末 x 不发音。' },
+          { word: 'toux', ipa: '[tu]', wrong: '易误把词末 x 读出来', reason: '词末 x 不发音。' },
+          { word: 'mieux', ipa: '[mjø]', wrong: '易误把词末 x 读出来', reason: '词末 x 不发音。' },
+          { word: 'mœurs', ipa: '[mœrs]', wrong: '易误把词末 s 静音', reason: '词末 s 破规清晰发音（常见于谚语 Autre temps, autres mœurs.）。' }
+        ]
+      },
+      {
+        id: 'E',
+        title: 'E. 嘘音 h 与鼻腔音破坏',
+        items: [
+          { word: 'héros', display: 'le héros / les héros', speak: 'le héros, les héros', ipa: '[lə ero] / [le ero]', wrong: "易误读为 l'héros 或联诵 [lezero]", reason: '嘘音 h（词典标 *héros）禁止省音和联诵！对比哑音 h：l\'homme, les hommes。' },
+          { word: 'un vs une', display: 'un [œ̃] vs une [yn]', speak: 'un, une', ipa: '[œ̃] vs [yn]', wrong: '易误把 une 仍读成鼻腔音', reason: '鼻腔元音组合后接元音或 m/n 会破坏鼻腔音（同理：son [sɔ̃] vs sone [sɔn]）。' }
+        ]
+      }
+    ];
+
+    // Build quick lookup map for inline highlighting across M1-M8
+    const IRREGULARS_MAP = {};
+    IRREGULAR_GROUPS.forEach(g => {
+      g.items.forEach(item => {
+        IRREGULARS_MAP[item.word.toLowerCase()] = item;
+      });
+    });
+    // Add plural / variant aliases
+    IRREGULARS_MAP['œufs'] = IRREGULARS_MAP['œuf'];
+    IRREGULARS_MAP['bœufs'] = IRREGULARS_MAP['bœuf'];
+    IRREGULARS_MAP['le héros'] = IRREGULARS_MAP['héros'];
+    IRREGULARS_MAP['les héros'] = IRREGULARS_MAP['héros'];
+    IRREGULARS_MAP['un héros'] = IRREGULARS_MAP['héros'];
+
+    const IRREG_QUIZ_POOL = [
+      { word: 'femme', ans: '[fam]（e 在 mm 前读 [a]）', opts: ['[fam]（e 在 mm 前读 [a]）', '[fɛm]（闭音节 e 读 [ɛ]）', '[fɑ̃m]（鼻腔元音）'], exp: 'femme 是高频破规词，字母 e 在 mm 前读 [a]。' },
+      { word: 'monsieur', ans: '[məsjø]（on 读 [ə]，r 不发音）', opts: ['[məsjø]（on 读 [ə]，r 不发音）', '[mɔ̃sjœr]（on 读鼻音，r 发音）', '[mɔsjœr]（o 读 [ɔ]，r 发音）'], exp: 'monsieur 是法语超级特例，直接死记 [məsjø]。' },
+      { word: 'des œufs', ans: '[dezø]（复数 f 不发音，变闭口 [ø]）', opts: ['[dezø]（复数 f 不发音，变闭口 [ø]）', '[dezœf]（与单数一样 f 发音）', '[dezœfs]（f 和 s 都发音）'], exp: 'œuf 单数读 [œf]，复数 œufs 中 f 和 s 全不发音，读 [ø]。' },
+      { word: 'ville', ans: '[vil]（ill 破规读 [il]）', opts: ['[vil]（ill 破规读 [il]）', '[vij]（辅音后 ill 读 [ij]）', '[vilə]（词末 e 发音）'], exp: 'ville、mille、Lille 都是辅音后 ill 读 [il] 的经典特例。' },
+      { word: 'aigu', ans: '[egy]（gu 后的 u 破规发音）', opts: ['[egy]（gu 后的 u 破规发音）', '[eg]（u 静音不发音）', '[egɥi]（带半元音）'], exp: 'aigu 与 aiguilles 中，gu 后的 u 都要破规发音。' },
+      { word: 'technique', ans: '[tɛknik]（希腊词源 ch 读 [k]）', opts: ['[tɛknik]（希腊词源 ch 读 [k]）', '[tɛʃnik]（ch 读 [ʃ]）', '[tɛknikə]（词末 e 发音）'], exp: 'technique、archéologie 等希腊语源词中 ch 读 [k]。' },
+      { word: 'examen', ans: '[ɛgzamɛ̃]（ex 读 [ɛgz]，词末 en 读 [ɛ̃]）', opts: ['[ɛgzamɛ̃]（ex 读 [ɛgz]，词末 en 读 [ɛ̃]）', '[ɛksamɑ̃]（ex 读 [ɛks]，en 读 [ɑ̃]）', '[ɛgzamɛn]（n 发音）'], exp: 'examen 是双重特例：ex 接元音读 [ɛgz]，词末 en 读 [ɛ̃]。' },
+      { word: 'août', ans: '[u]（a 不发音，aoû 读 [u]）', opts: ['[u]（a 不发音，aoû 读 [u]）', '[aut]（a 和 u 分别发音）', '[ot]（ao 读 [o]）'], exp: '八月 août 中字母 a 不发音，整体读 [u]。' },
+      { word: 'sept', ans: '[sɛt]（p 不发音，词末 t 发音）', opts: ['[sɛt]（p 不发音，词末 t 发音）', '[sɛpt]（p 和 t 都发音）', '[sɛ]（p 和 t 都不发音）'], exp: '数字 7 sept 中 p 静音，t 发音。' },
+      { word: 'vingt', ans: '[vɛ̃]（词末 g 和 t 均不发音）', opts: ['[vɛ̃]（词末 g 和 t 均不发音）', '[vɛ̃t]（词末 t 发音）', '[vɛ̃gt]（g 和 t 都发音）'], exp: '单读数字 20 vingt 时，g 和 t 都不发音。' },
+      { word: 'les héros', ans: '[le ero]（嘘音 h，禁止联诵）', opts: ['[le ero]（嘘音 h，禁止联诵）', '[lezero]（s 与 h 联诵读 [z]）', '[lero]（省音合并）'], exp: 'héros 以嘘音 h 开头，禁止省音和联诵。' },
+      { word: 'mœurs', ans: '[mœrs]（词末 s 破规发音）', opts: ['[mœrs]（词末 s 破规发音）', '[mœr]（词末 s 不发音）', '[mø]（r 和 s 都不发音）'], exp: 'mœurs 的词末 s 破规发音，读 [mœrs]。' }
+    ];
+
+    const DATA = {
+      m1: {
+        notions: [
+          {
+            badge: '基础概念 01',
+            title: '音素与音标',
+            desc: '法语共有 35 个音素：15 个元音（voyelle）、17 个辅音（consonne）和 3 个半元音（semi-voyelle）。音标通常写在方括号 [ ] 内。'
+          },
+          {
+            badge: '基础概念 02',
+            title: '音节与开闭音节',
+            desc: '一个元音音素构成一个音节。以元音结尾叫“开音节”（如 [ma]）；以辅音结尾叫“闭音节”（如 [mal]）。开闭音节直接决定部分元音的开口度。'
+          },
+          {
+            badge: '高能避坑 · 前置底层规则',
+            highlight: true,
+            title: '词末重音 & 词末辅音规则',
+            desc: '① 法语重音永远落在单词或节奏组的最后一个音节；② 绝大多数词末辅音字母不发音，通常可发音的词末辅音主要是 c, f, l, r（CaReFuL 原则）。'
+          }
+        ],
+        alphabet: [
+          { l: 'A', ipa: '[a]', speak: 'a' }, { l: 'B', ipa: '[be]', speak: 'b' }, { l: 'C', ipa: '[se]', speak: 'c' }, { l: 'D', ipa: '[de]', speak: 'd' },
+          { l: 'E', ipa: '[ə]', speak: 'euh' }, { l: 'F', ipa: '[ɛf]', speak: 'f' }, { l: 'G', ipa: '[ʒe]', speak: 'g' }, { l: 'H', ipa: '[aʃ]', speak: 'h' },
+          { l: 'I', ipa: '[i]', speak: 'i' }, { l: 'J', ipa: '[ʒi]', speak: 'j' }, { l: 'K', ipa: '[ka]', speak: 'k' }, { l: 'L', ipa: '[ɛl]', speak: 'l' },
+          { l: 'M', ipa: '[ɛm]', speak: 'm' }, { l: 'N', ipa: '[ɛn]', speak: 'n' }, { l: 'O', ipa: '[o]', speak: 'o' }, { l: 'P', ipa: '[pe]', speak: 'p' },
+          { l: 'Q', ipa: '[ky]', speak: 'q' }, { l: 'R', ipa: '[ɛ:r]', speak: 'r' }, { l: 'S', ipa: '[ɛs]', speak: 's' }, { l: 'T', ipa: '[te]', speak: 't' },
+          { l: 'U', ipa: '[y]', speak: 'u' }, { l: 'V', ipa: '[ve]', speak: 'v' }, { l: 'W', ipa: '[dublve]', speak: 'w' }, { l: 'X', ipa: '[iks]', speak: 'x' },
+          { l: 'Y', ipa: '[igrɛk]', speak: 'y' }, { l: 'Z', ipa: '[zɛd]', speak: 'z' }
+        ],
+        names: ['Emma', 'Lola', 'Chloé', 'Inès', 'Léa', 'Nathan', 'Lucas', 'Léo', 'Enzo', 'Louis', 'Joubert'],
+        sigles: [
+          { code: 'AFP', zh: '法新社' }, { code: 'CGT', zh: '法国总工会' }, { code: 'ENS', zh: '法国高师' },
+          { code: 'HLM', zh: '低租金住房' }, { code: 'JO', zh: '奥运会' }, { code: 'OMC', zh: '世贸组织' },
+          { code: 'OGM', zh: '转基因生物' }, { code: 'ONG', zh: '非政府组织' }, { code: 'ONU', zh: '联合国' },
+          { code: 'PCC', zh: '中国共产党' }, { code: 'RER', zh: '巴黎大区快速铁路网' },
+          { code: 'RFI', zh: '法国国际广播电台' }, { code: 'TVA', zh: '增值税' }
+        ]
+      },
+
+      m2: {
+        vowels: [
+          {
+            ipa: '[a]', tip: '自然张大嘴巴，舌平放，类似中文“啊”但更靠前干脆',
+            rules: [
+              { text: '字母 a', words: ['la'] },
+              { text: '字母 à, â', words: ['là', 'âne'] },
+              { text: '字母 e 在 mm 前', words: ['femme'] }
+            ]
+          },
+          {
+            ipa: '[i]', tip: '嘴角向两侧用力拉开，舌尖抵下齿，口腔紧张',
+            rules: [
+              { text: '字母 i, î, ï, y', words: ['si', 'île', 'maïs', 'lycée'] }
+            ]
+          },
+          {
+            ipa: '[y]', tip: '撮口圆唇：保持 [i] 的舌位，嘴唇用力向前撮圆（类似“淤”）',
+            rules: [
+              { text: '字母 u, û', words: ['une', 'sûr'] }
+            ]
+          },
+          {
+            ipa: '[u]', tip: '后缩圆唇：双唇向前突出成小圆孔，舌后缩（类似“乌”）',
+            rules: [
+              { text: '字母组合 ou, où, oû, aoû', words: ['nous', 'où', 'coût', 'août'] }
+            ]
+          },
+          {
+            ipa: '[e]', tip: '闭口 e：嘴角向两侧拉开，开口度小，发音短促清晰',
+            rules: [
+              { text: '字母 é', words: ['été'] },
+              { text: '词首 e 后接 -ff, -ss, -ll', words: ['effet', 'essai', 'ellipse'] },
+              { text: 'ai 少数词末或动词第一人称', words: ['quai', "j'irai"] },
+              { text: 'er 多音节词末', words: ['laisser', 'répéter'] },
+              { text: 'es 单音节词末', words: ['des', 'mes'] },
+              { text: 'ez 词末', words: ['chez', 'allez'] }
+            ]
+          },
+          {
+            ipa: '[ɛ]', tip: '开口 e：嘴巴比 [e] 张得更大，下巴略微下降',
+            rules: [
+              { text: '字母 è, ê, ë', words: ['mère', 'fête', 'Noël'] },
+              { text: 'e 在闭音节中', words: ['sel', 'merci'] },
+              { text: 'e 在两个相同辅音前', words: ['baguette'] },
+              { text: 'et 在词末', words: ['ticket'] },
+              { text: '字母组合 ai, aî, ei, ay, ey', words: ['mai', 'maître', 'peine', 'Orsay', 'jersey'] }
+            ]
+          },
+          {
+            ipa: '[ə]', tip: '轻圆唇央元音：嘴唇微微前突放松，舌位居中',
+            rules: [
+              { text: 'e 在单音节词末', words: ['le', 'ne'] },
+              { text: 'e 在词首开音节', words: ['petit', 'semaine'] },
+              { text: 'e 在“辅辅e辅元”组合中', words: ['mercredi'] }
+            ]
+          }
+        ],
+        quizPairs: [
+          { pair: ['puce', 'pour'], tag: '[y] vs [u]' },
+          { pair: ['têtu', 'toute'], tag: '[y] vs [u]' },
+          { pair: ['fut', 'fou'], tag: '[y] vs [u]' },
+          { pair: ['sur', 'soupe'], tag: '[y] vs [u]' },
+          { pair: ['lune', 'louche'], tag: '[y] vs [u]' },
+          { pair: ['épée', 'père'], tag: '[e] vs [ɛ]' },
+          { pair: ['été', 'terre'], tag: '[e] vs [ɛ]' },
+          { pair: ['fée', 'fête'], tag: '[e] vs [ɛ]' },
+          { pair: ['les', 'laine'], tag: '[e] vs [ɛ]' },
+          { pair: ['mes', 'mer'], tag: '[e] vs [ɛ]' },
+          { pair: ['nez', 'nef'], tag: '[e] vs [ɛ]' }
+        ]
+      },
+
+      m3: {
+        pairs: [
+          {
+            title: '第一组：[o]（闭口圆唇）vs [ɔ]（开口圆唇）',
+            left: {
+              ipa: '[o]', tip: '双唇收圆前突，开口度较小，音色集中偏高',
+              rules: [
+                { text: '字母组合 au, eau', words: ['animaux', 'seau'] },
+                { text: 'o 在词末开音节', words: ['stylo', 'canot'] },
+                { text: 'o 在 [z] 音前', words: ['rose', 'oser'] },
+                { text: '字母 ô', words: ['tôt', 'hôtel'] }
+              ]
+            },
+            right: {
+              ipa: '[ɔ]', tip: '双唇略圆但开口度明显更大，舌头自然下沉',
+              rules: [
+                { text: '字母 o（一般情况）', words: ['comme', 'normaux'] },
+                { text: 'um 在词末有时读 [ɔm]', words: ['minimum'] }
+              ]
+            }
+          },
+          {
+            title: '第二组：[ø]（闭口撮唇）vs [œ]（开口撮唇）',
+            left: {
+              ipa: '[ø]', tip: '保持 [e] 的舌位，同时双唇用力撮圆向前突',
+              rules: [
+                { text: 'eu, œu 在词末开音节', words: ['pleut', 'fameux', 'nœud'] },
+                { text: 'eu 在 [z] 音前', words: ['fameuse', 'creuser'] },
+                { text: 'eu 在词首开音节', words: ['euro', 'Europe'] }
+              ]
+            },
+            right: {
+              ipa: '[œ]', tip: '保持 [ɛ] 的大开口度，同时双唇撮圆前突',
+              rules: [
+                { text: '字母组合 eu, œu, œ', words: ['seul', 'sœur', 'œil'] },
+                { text: 'ue 在 c 或 g 后', words: ['accueil', 'orgueil'] }
+              ]
+            }
+          }
+        ],
+        quizPairs: [
+          { pair: ['peau', 'port'], tag: '[o] vs [ɔ]' },
+          { pair: ['tôt', 'tort'], tag: '[o] vs [ɔ]' },
+          { pair: ['faux', 'fort'], tag: '[o] vs [ɔ]' },
+          { pair: ['maux', 'mort'], tag: '[o] vs [ɔ]' },
+          { pair: ['nos', 'nord'], tag: '[o] vs [ɔ]' },
+          { pair: ['peu', 'peur'], tag: '[ø] vs [œ]' },
+          { pair: ['feu', 'feurre'], tag: '[ø] vs [œ]' },
+          { pair: ['nœud', 'mineur'], tag: '[ø] vs [œ]' },
+          { pair: ['heureux', 'horreur'], tag: '[ø] vs [œ]' }
+        ]
+      },
+
+      m4: {
+        pairs: [
+          {
+            voiceless: { ipa: '[p]', rules: [{ text: '字母 p, pp', words: ['pipe', 'appel'] }] },
+            voiced: { ipa: '[b]', rules: [{ text: '字母 b, bb', words: ['beauté', 'aube', 'abbé'] }] }
+          },
+          {
+            voiceless: { ipa: '[t]', rules: [{ text: '字母 t, tt', words: ['tête', 'attaque'] }] },
+            voiced: { ipa: '[d]', rules: [{ text: '字母 d', words: ['dos', 'chaude'] }] }
+          },
+          {
+            voiceless: {
+              ipa: '[k]',
+              rules: [
+                { text: 'c 在 a/o/u 前', words: ['cassette', 'cou', 'cube'] },
+                { text: 'c 在辅音前/词末', words: ['acte', 'sac'] },
+                { text: 'ch 少数情况', words: ['technique', 'archéologie'] },
+                { text: '字母 k', words: ['kaki'] },
+                { text: 'q 在词末', words: ['coq'] },
+                { text: 'qu 在 e/i/y 前', words: ['quel', 'casque'] }
+              ]
+            },
+            voiced: {
+              ipa: '[g]',
+              rules: [
+                { text: 'g 在 a/o/u 前', words: ['égal', 'goût', 'légume'] },
+                { text: 'g 在辅音前', words: ['glisser', 'énigmatique'] },
+                { text: 'gu 在 e/i/y 前', words: ['guerre', 'digue'] }
+              ]
+            }
+          },
+          {
+            voiceless: {
+              ipa: '[f]',
+              rules: [
+                { text: '字母 f, ff', words: ['faire', 'paf', 'effet'] },
+                { text: '字母组合 ph', words: ['phare', 'Sisyphe'] }
+              ]
+            },
+            voiced: { ipa: '[v]', rules: [{ text: '字母 v', words: ['vive', 'vœux'] }] }
+          },
+          {
+            voiceless: {
+              ipa: '[s]',
+              rules: [
+                { text: 'c 在 e/i/y 前', words: ['cesser', 'ici', 'cycle'] },
+                { text: '字母 ç', words: ['ça', 'leçon'] },
+                { text: 's(不在两元音间), ss', words: ['site', 'passe'] },
+                { text: 'ti 遇元音', words: ['initiative', 'partiel'] },
+                { text: 'x 少数情况', words: ['six'] }
+              ]
+            },
+            voiced: {
+              ipa: '[z]',
+              rules: [
+                { text: 's 在两元音之间', words: ['rose', 'isoler'] },
+                { text: '字母 z', words: ['zèle', 'nazi'] }
+              ]
+            }
+          },
+          {
+            voiceless: { ipa: '[ʃ]', rules: [{ text: '字母组合 ch, sch', words: ['cher', 'fiche', 'schéma'] }] },
+            voiced: {
+              ipa: '[ʒ]',
+              rules: [
+                { text: 'g 在 e/i/y 前', words: ['âge', 'gèle', 'argile', 'gymnase'] },
+                { text: '字母 j', words: ['jour', 'jeune', 'déjà'] }
+              ]
+            }
+          }
+        ],
+        independent: [
+          { ipa: '[l]', text: '字母 l, ll', words: ['les', 'elle', 'animal'] },
+          { ipa: '[m]', text: '字母 m, mm', words: ['masse', 'lime', 'immaculé'] },
+          { ipa: '[n]', text: '字母 n, nn', words: ['nul', 'année'] },
+          { ipa: '[r]', text: '字母 r, rr（小舌音）', words: ['rire', 'hurle', 'terrible'] },
+          { ipa: '[ɲ]', text: '字母组合 gn', words: ['ligne', 'signal'] }
+        ],
+        matrix1: {
+          cols: ['[o]', '[ɔ]', '[ə]', '[ø]', '[œ]'],
+          rows: [
+            { label: '[p]-[b]', cells: [['peau', 'beau'], ['port', 'bord'], ['petit', 'besace'], ['peu', 'bœufs'], ['peur', 'beurre']] },
+            { label: '[t]-[d]', cells: [['tôt', 'dos'], ['tort', 'dort'], ['te', 'de'], ['miteux', 'hideux'], ['acteur', 'ardeur']] },
+            { label: '[k]-[g]', cells: [['cause', 'Gaule'], ['corps', 'gorge'], ['que', 'guenipe'], { pair: ['queue', 'gueux'], highlight: true }, ['cœur', 'gueule']] },
+            { label: '[f]-[v]', cells: [['faux', 'veau'], ['fort', 'vol'], ['fenêtre', 'velour'], ['feu', 'vœux'], ['feurre', 'veuf']] },
+            { label: '[s]-[z]', cells: [['seau', 'zoo'], ['sotte'], ['se', 'ciseler'], ['ceux', 'Zeus'], ['des sœurs', 'des heures']] },
+            { label: '[ʃ]-[ʒ]', cells: [['chaude', 'jaune'], ['choc', 'joc'], ['chemise', 'je mise'], ['facheux', 'courageux'], ['macheur', 'majeur']] }
+          ]
+        },
+        matrix2: {
+          cols: ['[a]', '[e]', '[ɛ]', '[i]', '[y]', '[u]'],
+          rows: [
+            { label: '[p]-[b]', cells: [['passe', 'basse'], ['pétale', 'bétail'], ['pelle', 'belle'], ['pipe', 'Bible'], ['puce', 'bus'], ['poutre', 'boude']] },
+            { label: '[t]-[d]', cells: [['tate', 'dâte'], ['thé', 'dé'], ['Athènes', 'Éden'], ['tisser', "d'ici"], ['thune', 'dune'], ['tousse', 'douce']] },
+            { label: '[k]-[g]', cells: [['car', 'gare'], ['quai', 'gai'], ['quel', 'guerre'], ['qui', 'Guy'], { pair: ['écu', 'aigu'], highlight: true }, ['coûte', 'goûte']] },
+            { label: '[f]-[v]', cells: [['face', 'vase'], ['café', 'rêver'], ['faire', 'vers'], ['fil', 'ville'], ['fut', 'vu'], ['fou', 'vous']] },
+            { label: '[s]-[z]', cells: [['salle', 'Zaïre'], ['hausser', 'oser'], ['sel', 'zèle'], ['assis', 'Asie'], ['assure', 'azur'], ['sous', 'zoom']] },
+            { label: '[ʃ]-[ʒ]', cells: [['achat', 'déjà'], ['haché', 'âgé'], ['cher', 'gère'], ['Chine', 'Gille'], ['chute', 'juge'], ['chouchou', 'joujou']] }
+          ]
+        }
+      },
+
+      m5: {
+        nasals: [
+          {
+            ipa: '[ɑ̃]', tip: '嘴巴张大成圆状，气流同时从口腔与鼻腔共鸣而出',
+            rules: [{ text: 'an, am, en, em', words: ['maman', 'champ', 'enfant', 'tempête'] }]
+          },
+          {
+            ipa: '[ɔ̃]', tip: '双唇撮圆前突，口型比 [ɑ̃] 小而圆',
+            rules: [{ text: 'on, om', words: ['honte', 'bombe'] }]
+          },
+          {
+            ipa: '[ɛ̃]', tip: '嘴角向两侧拉开（类似 [ɛ] 的口型），气流经鼻腔共鸣',
+            rules: [
+              { text: 'en 在 e/i/y 后', words: ['coréen', 'bien', 'moyen'] },
+              { text: 'en 少数情况', words: ['examen'] },
+              { text: 'im, ym, aim, eim', words: ['simple', 'sympathique', 'daim', 'Reims'] },
+              { text: 'in, yn, ain, ein', words: ['dinde', 'lynx', 'pain', 'ceinture'] }
+            ]
+          },
+          {
+            ipa: '[œ̃]', tip: '在 [ɛ̃] 的基础上双唇略微撮圆（现代巴黎口语常与 [ɛ̃] 合并，但魁北克法语保留清晰区分）',
+            rules: [{ text: 'un, um', words: ['lundi', 'parfum'] }]
+          }
+        ],
+        matrix: {
+          cols: ['[ɑ̃]', '[ɔ̃]', '[ɛ̃]', '[œ̃]'],
+          rows: [
+            { label: '[p]-[b]', cells: [['pente', 'bande'], ['pompe', 'bombe'], ['le pin', 'le bain'], ['emprunt', 'humble']] },
+            { label: '[t]-[d]', cells: [['entend', 'dedans'], ['tombe', 'donc'], ['Tintin', 'dindon'], ['--']] },
+            { label: '[k]-[g]', cells: [['quand', 'gant'], ['conter', 'gonder'], ['quinte', 'gain'], ['aucun']] },
+            { label: '[f]-[v]', cells: [['défense', 'devance'], ['défonce', 'devons'], ['enfin', 'en vain'], ['défunt']] },
+            { label: '[s]-[z]', cells: [['le sens', 'les anges'], ['les sondes', 'les ondes'], ['cinq', 'zinc'], ['--']] },
+            { label: '[ʃ]-[ʒ]', cells: [['chant', 'gens'], ['bouchon', 'donjon'], ['chimpanzé', 'gingembre'], ['jungle']] }
+          ]
+        },
+        quizWords: [
+          { word: 'maman', ans: '[ɑ̃]' }, { word: 'enfant', ans: '[ɑ̃]' }, { word: 'champ', ans: '[ɑ̃]' }, { word: 'pente', ans: '[ɑ̃]' }, { word: 'quand', ans: '[ɑ̃]' },
+          { word: 'honte', ans: '[ɔ̃]' }, { word: 'bombe', ans: '[ɔ̃]' }, { word: 'pompe', ans: '[ɔ̃]' }, { word: 'tombe', ans: '[ɔ̃]' }, { word: 'bouchon', ans: '[ɔ̃]' },
+          { word: 'pain', ans: '[ɛ̃]' }, { word: 'bien', ans: '[ɛ̃]' }, { word: 'simple', ans: '[ɛ̃]' }, { word: 'cinq', ans: '[ɛ̃]' }, { word: 'dinde', ans: '[ɛ̃]' },
+          { word: 'lundi', ans: '[œ̃]' }, { word: 'parfum', ans: '[œ̃]' }, { word: 'aucun', ans: '[œ̃]' }, { word: 'défunt', ans: '[œ̃]' }, { word: 'jungle', ans: '[œ̃]' }
+        ]
+      },
+
+      m6: {
+        semivowels: [
+          {
+            ipa: '[j]', tip: '舌面抬高靠近硬腭，肌肉比 [i] 更紧张、通道更窄',
+            rules: [
+              { text: 'i 或 y 在元音前', words: ['miel', 'nation', 'yeux', 'yaourt'] },
+              { text: 'il 词末元音后', words: ['ail', 'œil', 'travail'] },
+              { text: 'ill 元音后', words: ['taille', 'mouiller'] },
+              { text: 'ill 辅音后读 [ij]', words: ['famille', 'sillage'] },
+              { text: 'i 在辅音群和元音间读 [ij]', words: ['prier', 'triable'] }
+            ],
+            note: '附注：y 前后均为元音时相当于 i + i，如 crayon [krɛjɔ̃]、moyen [mwajɛ̃]。'
+          },
+          {
+            ipa: '[ɥ]', tip: '双唇紧撮成圆，快速向后方元音滑动（类似快速滑过的 [y]）',
+            rules: [{ text: 'u 在元音前', words: ['lui', 'nuage'] }]
+          },
+          {
+            ipa: '[w]', tip: '双唇用力向前突出，快速向后方元音滑动',
+            rules: [
+              { text: 'ou 在元音前', words: ['oui', 'douane'] },
+              { text: 'oi 读 [wa]', words: ['soi', 'oiseau'] },
+              { text: 'oin 读 [wɛ̃]', words: ['point', 'lointain'] }
+            ]
+          }
+        ],
+        clusters: ['[pl]', '[bl]', '[kl]', '[gl]', '[fl]', '[pr]', '[br]', '[tr]', '[dr]', '[kr]', '[gr]', '[fr]', '[vr]'],
+        semiMatrix: [
+          {
+            label: '[j]',
+            groups: [
+              ['diable', 'travail'],
+              ['nier', 'bière'], ['layer', 'soleil'],
+              ['miose', 'myope'], ['bio', 'biologie'],
+              ['mieux', 'meilleur'], ['pieux', 'pieuvre']
+            ]
+          },
+          {
+            label: '[ɥ]',
+            groups: [
+              ['nuage', 'muable'], ['huile', 'puissant'],
+              ['suer', 'Suède'], ['muer', 'muette'],
+              ['fluo', 'fluor'], ['duo', 'duopole'],
+              ['luxueux', 'sueur'], ['luxueuse', 'lueur']
+            ]
+          },
+          {
+            label: '[w]',
+            groups: [
+              ['voir', 'royal'], ['oui', 'Louis'],
+              ['jouer', 'jouet'], ['vouer', 'ouest'],
+              ['joueuse', 'joueur'], ['boueux', 'boueur']
+            ]
+          }
+        ],
+        clusterMatrix: [
+          {
+            label: '[pl]-[bl]',
+            groups: [
+              ['plégie', 'plaider'], ['explose', 'explore'], ['plume', 'plouf'], ['pleut', 'pleure'], ['plainte', 'plante', 'plonge'],
+              ['bléser', 'blessé'], ['blot', 'bloc'], ['bluter', 'blouser'], ['sableux', 'sableur'], ['blindé', 'blanche', 'blonde']
+            ]
+          },
+          {
+            label: '[pr]-[br]',
+            groups: [
+              ['pré', 'près'], ['prose', 'propre'], ['Prusse', 'Proust'], ['preux', 'preuve'], ['prince', 'prendre', 'prompte'],
+              ['timbré', 'libraire'], ['brute', 'brousse'], ['brinde', 'branche', 'bronche']
+            ]
+          },
+          {
+            label: '[tr]-[dr]',
+            groups: [
+              ['entré', 'entrait'], ['métro', 'pétrole'], ['truc', 'trouble'], ['neutre', 'meutre'], ['train', 'tranche', 'tronçon'],
+              ['André', 'drainer'], ['drôle', 'drogue'], ['drain', 'cadran', 'goudron']
+            ]
+          },
+          {
+            label: '[kl]-[gl]',
+            groups: [
+              ['clé', 'claire'], ['clos', 'clore'], ['inclure', 'enclouer'], ['clin', 'clan', 'oncle'],
+              ['cinglé', 'anglais'], ['gloser', 'gloria'], ['glu', 'glouglou'], ['cingle', 'angle', 'ongle']
+            ]
+          },
+          {
+            label: '[kr]-[gr]',
+            groups: [
+              ['créer', 'crève'], ['micro', 'microbe'], ['cruche', 'croule'], ['creux', 'ocre'], ['crainte', 'crampe', 'encre'],
+              ['degré', 'grève'], ['grosse', 'grotte'], ['grue', 'groupe'], ['aigreur', 'ogre'], ['grain', 'grande', 'gronder']
+            ]
+          },
+          {
+            label: '[fr]-[vr]',
+            groups: [
+              ['chiffré', 'fraîche'], ['fraude', 'frotter'], ['fruité', 'souffre'], ['affreux', 'œuvre'], ['frein', 'franche', 'fronde'],
+              ['livré', 'ivresse'], ['névrose', 'névrome'], ['suivre', 'Louvre']
+            ]
+          },
+          {
+            label: '[fl]',
+            groups: [
+              ['fléchi', 'flèche'], ['flot', 'flotter'], ['fluide', 'flouve'], ['souffleuse', 'souffleur']
+            ]
+          }
+        ]
+      },
+
+      m7: {
+        xRules: [
+          { cat: '[ks]', title: '一般情况读 [ks]', words: ['taxi [taksi]', 'lynx [lɛ̃ks]', 'xénon [ksenɔ̃]', 'texte [tɛkst]', 'expression [ɛkspresjɔ̃]'] },
+          { cat: '[gz]', title: '词首接 a 或 ex- 接元音读 [gz]', words: ['Xavier [gzavje]', 'xanthine [gzɑ̃tin]', 'exercice [ɛgzɛrsis]', 'examen [ɛgzamɛ̃]'] },
+          { cat: '[s]', title: '少数情况读 [s]', words: ['six [sis]', 'dix [dis]'] },
+          { cat: '不发音', title: '词末多数情况不发音', words: ['paix [pɛ]', 'vieux [vjø]'] }
+        ],
+        xQuizWords: [
+          { word: 'luxe', ans: '[ks]' }, { word: 'textile', ans: '[ks]' }, { word: 'fixation', ans: '[ks]' }, { word: 'extrême', ans: '[ks]' }, { word: 'maximum', ans: '[ks]' },
+          { word: 'paix', ans: '不发音' }, { word: 'toux', ans: '不发音' }, { word: 'mieux', ans: '不发音' }, { word: 'bateaux', ans: '不发音' }, { word: 'animaux', ans: '不发音' },
+          { word: 'exemple', ans: '[gz]' }, { word: 'exister', ans: '[gz]' }, { word: 'hexagone', ans: '[gz]' }, { word: 'inexacte', ans: '[gz]' }, { word: 'inexhaustible', ans: '[gz]' },
+          { word: 'dix', ans: '[s]' }, { word: 'six', ans: '[s]' }
+        ]
+      },
+
+      m8: {
+        numbers: [
+          { n: 1, fr: 'un', ipa: '[œ̃]' }, { n: 2, fr: 'deux', ipa: '[dø]' }, { n: 3, fr: 'trois', ipa: '[trwa]' }, { n: 4, fr: 'quatre', ipa: '[katr]' }, { n: 5, fr: 'cinq', ipa: '[sɛ̃k]' },
+          { n: 6, fr: 'six', ipa: '[sis]' }, { n: 7, fr: 'sept', ipa: '[sɛt]' }, { n: 8, fr: 'huit', ipa: '[ɥit]' }, { n: 9, fr: 'neuf', ipa: '[nœf]' }, { n: 10, fr: 'dix', ipa: '[dis]' },
+          { n: 11, fr: 'onze', ipa: '[ɔ̃:z]' }, { n: 12, fr: 'douze', ipa: '[du:z]' }, { n: 13, fr: 'treize', ipa: '[trɛ:z]' }, { n: 14, fr: 'quatorze', ipa: '[katɔrz]' }, { n: 15, fr: 'quinze', ipa: '[kɛ̃:z]' },
+          { n: 16, fr: 'seize', ipa: '[sɛ:z]' }, { n: 17, fr: 'dix-sept', ipa: '[disɛt]' }, { n: 18, fr: 'dix-huit', ipa: '[dizɥit]' }, { n: 19, fr: 'dix-neuf', ipa: '[diznœf]' }, { n: 20, fr: 'vingt', ipa: '[vɛ̃]' }
+        ],
+        flashcards: [
+          { emoji: '🔑', word: 'une clé', zh: '一把钥匙', ipa: '[yn kle]' },
+          { emoji: '💾', word: 'une clé USB', zh: '一个U盘', ipa: '[yn kle yɛsbe]' },
+          { emoji: '🏊', word: 'une piscine', zh: '游泳池', ipa: '[yn pisin]' },
+          { emoji: '🍉', word: 'une pastèque', zh: '西瓜', ipa: '[yn pastɛk]' },
+          { emoji: '🗼', word: 'la Tour Eiffel', zh: '埃菲尔铁塔', ipa: '[la tur efɛl]' },
+          { emoji: '🍴', word: 'une fourchette', zh: '叉子', ipa: '[yn furʃɛt]' },
+          { emoji: '🏥', word: 'une pharmacie', zh: '药店', ipa: '[yn farmasi]' },
+          { emoji: '🪂', word: 'un parachute', zh: '降落伞', ipa: '[œ̃ paraʃyt]' },
+          { emoji: '🧸', word: 'un nounours', zh: '泰迪熊', ipa: '[œ̃ nunurs]' },
+          { emoji: '🥛', word: 'du lait', zh: '牛奶', ipa: '[dy lɛ]' },
+          { emoji: '🍎', word: 'une pomme', zh: '苹果', ipa: '[yn pɔm]' },
+          { emoji: '🐂', word: 'un taureau', zh: '公牛', ipa: '[œ̃ toro]' },
+          { emoji: '💻', word: 'un ordinateur', zh: '电脑', ipa: '[œ̃n‿ɔrdinatœr]' },
+          { emoji: '🍰', word: 'un gâteau au chocolat', zh: '巧克力蛋糕', ipa: '[œ̃ gato o ʃɔkɔla]' },
+          { emoji: '🌹', word: 'une fleur', zh: '花', ipa: '[yn flœr]' },
+          { emoji: '🎆', word: "le feu d'artifice", zh: '烟花', ipa: '[lə fø dartifis]' },
+          { emoji: '🚲', word: 'une bicyclette', zh: '自行车', ipa: '[yn bisiklɛt]' },
+          { emoji: '🐎', word: 'un cheval', zh: '马', ipa: '[œ̃ ʃəval]' },
+          { emoji: '🐞', word: 'une coccinelle', zh: '瓢虫', ipa: '[yn kɔksinɛl]' },
+          { emoji: '🦒', word: 'une girafe', zh: '长颈鹿', ipa: '[yn ʒiraf]' },
+          { emoji: '🐰', word: 'un lapin', zh: '兔子', ipa: '[œ̃ lapɛ̃]' },
+          { emoji: '🐶', word: 'un chien', zh: '狗', ipa: '[œ̃ ʃjɛ̃]' },
+          { emoji: '🐘', word: 'un éléphant', zh: '大象', ipa: '[œ̃n‿elefɑ̃]' },
+          { emoji: '🦋', word: 'un papillon', zh: '蝴蝶', ipa: '[œ̃ papijɔ̃]' },
+          { emoji: '⛰️', word: 'une montagne', zh: '山', ipa: '[yn mɔ̃taɲ]' },
+          { emoji: '🍬', word: 'un bonbon', zh: '糖果', ipa: '[œ̃ bɔ̃bɔ̃]' },
+          { emoji: '🚗', word: 'une voiture', zh: '小轿车', ipa: '[yn vwatyr]' },
+          { emoji: '☂️', word: 'un parapluie', zh: '雨伞', ipa: '[œ̃ paraplɥi]' },
+          { emoji: '☀️', word: 'le soleil', zh: '太阳', ipa: '[lə sɔlɛj]' },
+          { emoji: '✈️', word: 'un avion', zh: '飞机', ipa: '[œ̃n‿avjɔ̃]' },
+          { emoji: '🌳', word: 'un arbre', zh: '树', ipa: '[œ̃n‿arbr]' },
+          { emoji: '🦀', word: 'un crabe', zh: '螃蟹', ipa: '[œ̃ krab]' },
+          { emoji: '🐯', word: 'un tigre', zh: '老虎', ipa: '[œ̃ tigr]' },
+          { emoji: '📎', word: 'une agrafeuse', zh: '订书机', ipa: '[yn agraføz]' },
+          { emoji: '➡️', word: 'une flèche', zh: '箭头', ipa: '[yn flɛʃ]' },
+          { emoji: '💪', word: 'un bras', zh: '手臂', ipa: '[œ̃ bra]' },
+          { emoji: '👨‍🏫', word: 'un professeur', zh: '教授/老师', ipa: '[œ̃ prɔfesœr]' },
+          { emoji: '🧥', word: 'un blouson', zh: '夹克衫', ipa: '[œ̃ bluzɔ̃]' },
+          { emoji: '🐉', word: 'un dragon', zh: '龙', ipa: '[œ̃ dragɔ̃]' },
+          { emoji: '📏', word: 'une règle', zh: '尺子', ipa: '[yn rɛgl]' }
+        ],
+        phrases: [
+          { fr: "C'est une clé.", zh: '这是一把钥匙。' },
+          { fr: "C'est une clé USB.", zh: '这是一个USB闪存盘。' },
+          { fr: "C'est la Tour Eiffel.", zh: '这是埃菲尔铁塔。' },
+          { fr: 'Merci, madame.', zh: '夫人，谢谢您。' },
+          { fr: 'La nuit, tous les chats sont gris.', zh: '〈谚〉夜里猫都是灰色的。（情况不明时很难看出差别。）' },
+          { fr: "C'est une petite pomme.", zh: '这是一个小苹果。' },
+          { fr: "C'est une petite fleur.", zh: '这是一朵小花。' },
+          { fr: "J'aime le gâteau au chocolat.", zh: '我喜欢（吃）巧克力蛋糕。' },
+          { fr: 'Bonjour, monsieur.', zh: '先生，您好。' },
+          { fr: 'Qui vole un œuf, vole un bœuf.', zh: '〈谚〉会偷蛋就会偷牛。（幼时偷针，长大偷金。）' },
+          { fr: "C'est un avion.", zh: '这是一架飞机。' },
+          { fr: 'Ce sont des voitures.', zh: '这些是小轿车。' },
+          { fr: 'Ce sont des éléphants.', zh: '这些是大象。' },
+          { fr: 'Au revoir, mademoiselle.', zh: '小姐，再见！' },
+          { fr: "Vouloir, c'est pouvoir.", zh: '〈谚〉想要就可以做到。（有志者事竟成。）' },
+          { fr: 'Ce sont de grands arbres.', zh: '这是些高大的树。' },
+          { fr: 'Il y a trois crabes ici.', zh: '这边有三只螃蟹。' },
+          { fr: 'Il y a quatre grues là-bas.', zh: '那边有四只鹤。' },
+          { fr: "S'il vous plaît, madame.", zh: '劳驾，夫人。' },
+          { fr: 'Autre temps, autres mœurs.', zh: '〈谚〉时代不同，风俗也不同。' }
+        ],
+        twisters: [
+          'Là, Nana lace la natte avec la nappe.',
+          'La carcasse gardée est cassée.',
+          'Avec mamie, Fanny a mis six pipes sur le tapis de papi.',
+          'Fais vite la vaisselle avec Fanny.',
+          'Il se sèche sur cette chaise sèche.',
+          "La vie n'est pas vide si tu vis une vie active.",
+          'Le bœuf prit un œuf, des œufs pour les bœufs.',
+          "T'es-tu douté du total de ta dette?",
+          'Un peintre peint un nain dans un bain plein de parfum.',
+          "Dans le temps, les chants des gens s'entendaient dans les champs.",
+          'Huit Suisses suivent Julie aux buissons en juillet.',
+          "La nuit, une lueur d'huile luit dans ce puis sous une lune luisante.",
+          'Ces cent censeurs sont censés censurer sans cesse.',
+          'Les aiguilles des filles brillent au soleil.',
+          'À neuf heures chez Seurre, ses deux sœurs sont seules.',
+          "Je veux et exige d'exquises excuses.",
+          'Pour qui sont ces saucissons qui sèchent sur le sol?',
+          "La cloche dans le ciel qu'on voit doucement tinte / Un oiseau sur l'arbre qu'on voit chante sa plainte. (Paul VERLAINE)"
+        ]
+      }
+    };
+
+    /* ==========================================================================
+       3. GLOBAL STATE
+       ========================================================================== */
+    const state = {
+      activeModule: 'M1',
+      m8Subtab: 0, // 0: numbers, 1: flashcards, 2: phrases & twisters
+      highlightIrregulars: true,
+      audioEngine: 'ai', // 'ai' (Gemini TTS) or 'local' (Web Speech API)
+      aiVoiceName: 'Aoede',
+      aiAccent: 'fr-FR',
+      userApiKey: (typeof localStorage !== 'undefined' && localStorage.getItem('fr_hub_gemini_key')) || '',
+      speed: 1.0,
+      voices: [],
+      selectedVoiceURI: '',
+      lastSpoken: '',
+      lastSpokenIsLetter: false,
+      lastSpokenDisplay: '',
+      seqToken: 0,
+      ttsReqId: 0,
+      revealedCards: new Set(),
+
+      // Quizzes state
+      m2Quiz: { active: false, item: null, ans: '', answered: false, correct: 0, total: 0, fb: '' },
+      m3Quiz: { active: false, item: null, ans: '', answered: false, correct: 0, total: 0, fb: '' },
+      m4Quiz: { active: false, item: null, ans: '', answered: false, correct: 0, total: 0, fb: '' },
+      m5Quiz: { active: false, item: null, answered: false, correct: 0, total: 0, fb: '' },
+      m7Quiz: { active: false, idx: 0, answered: false, correct: 0, total: 0, fb: '', list: [] },
+      m8NumQuiz: { active: false, target: null, answered: false, streak: 0, best: 0, fb: '', options: [] },
+      irregQuiz: { active: false, item: null, opts: [], answered: false, correct: 0, total: 0, fb: '' }
+    };
+
+    /* ==========================================================================
+       3.5 IRREGULAR HELPERS & MODALS (IRREGULAR & CHANGELOG)
+       ========================================================================== */
+    function getIrregularInfo(word) {
+      if (!word) return null;
+      const clean = word.trim().toLowerCase();
+      if (IRREGULARS_MAP[clean]) return IRREGULARS_MAP[clean];
+      // Check if a phrase/sentence contains any key irregular word
+      return null;
+    }
+
+    function findIrregularsInSentence(sentence) {
+      const found = [];
+      const seen = new Set();
+      const lower = sentence.toLowerCase();
+      const checkKeys = ['monsieur', 'œufs', 'bœufs', 'mœurs', 'aiguilles', 'femme', 'héros'];
+      checkKeys.forEach(k => {
+        if (lower.includes(k)) {
+          const info = IRREGULARS_MAP[k];
+          if (info && !seen.has(info.word)) {
+            seen.add(info.word);
+            found.push({ key: k, info });
+          }
+        }
+      });
+      return found;
+    }
+
+    function openIrregModal(key) {
+      const info = IRREGULARS_MAP[key.toLowerCase()];
+      if (!info) return;
+      document.getElementById('im-word').textContent = info.display || info.word;
+      document.getElementById('im-ipa').textContent = info.ipa;
+      document.getElementById('im-wrong').textContent = info.wrong;
+      document.getElementById('im-reason').textContent = info.reason;
+      const speakVal = info.speak || info.word;
+      document.getElementById('im-speak-btn').onclick = () => speakText(speakVal, null, null, true, `${info.display || info.word} ${info.ipa}`);
+      document.getElementById('irreg-modal').classList.remove('hidden');
+    }
+
+    function closeIrregModal() {
+      document.getElementById('irreg-modal').classList.add('hidden');
+    }
+
+    function openChangelogModal() {
+      const container = document.getElementById('changelog-list');
+      if (container) {
+        const tagStyles = {
+          '新增': 'bg-emerald-100 text-emerald-800',
+          '优化': 'bg-frblue-100 text-frblue-800',
+          '内容': 'bg-amber-100 text-amber-800',
+          '修复': 'bg-rose-100 text-rose-800'
+        };
+        container.innerHTML = CHANGELOG_DATA.map(entry => `
+          <div class="p-4 rounded-xl border ${entry.latest ? 'border-frblue-200 bg-frblue-50/40' : 'border-slate-200/80 bg-white'}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-frblue-800 text-white text-[11px] font-mono font-bold">${entry.version}</span>
+                ${entry.latest ? '<span class="px-1.5 py-0.5 rounded bg-coral-500 text-white text-[10px] font-extrabold tracking-wide">NEW</span>' : ''}
+                <span class="text-xs font-mono text-slate-400">${entry.date}</span>
+              </div>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900 mb-2">${entry.title}</h4>
+            <ul class="space-y-1.5">
+              ${entry.items.map(it => `
+                <li class="flex items-start gap-2 text-xs text-slate-600 leading-relaxed">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 mt-0.5 ${tagStyles[it.tag] || 'bg-slate-100 text-slate-700'}">${it.tag}</span>
+                  <span>${it.text}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        `).join('');
+      }
+      document.getElementById('changelog-modal').classList.remove('hidden');
+    }
+
+    function closeChangelogModal() {
+      document.getElementById('changelog-modal').classList.add('hidden');
+    }
+
+    function toggleIrregularHighlight() {
+      state.highlightIrregulars = !state.highlightIrregulars;
+      const btn = document.getElementById('btn-toggle-irreg');
+      const badge = document.getElementById('irreg-toggle-state');
+      if (state.highlightIrregulars) {
+        btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 shrink-0';
+        badge.className = 'px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px]';
+        badge.textContent = '开';
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200 shrink-0';
+        badge.className = 'px-1.5 py-0.5 rounded bg-slate-400 text-white text-[10px]';
+        badge.textContent = '关';
+      }
+      renderContent();
+    }
+
+    /* ==========================================================================
+       4. HYBRID AUDIO ENGINE: GEMINI AI TTS + WEB SPEECH API FALLBACK
+       ========================================================================== */
+    const aiAudioCache = new Map();
+    let currentAiAudio = null;
+
+    function isExternalSite() {
+      const h = window.location.hostname || '';
+      return h !== '' && !h.includes('googleusercontent') && !h.includes('localhost') && !h.includes('127.0.0.1');
+    }
+
+    function getSavedApiKey() {
+      try { return (localStorage.getItem('fr_hub_gemini_key') || '').trim(); }
+      catch (e) { return ''; }
+    }
+
+    function openApiKeyModal() {
+      const input = document.getElementById('gemini-key-input');
+      if (input) input.value = getSavedApiKey();
+      document.getElementById('apikey-modal').classList.remove('hidden');
+    }
+
+    function closeApiKeyModal() {
+      document.getElementById('apikey-modal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const val = (document.getElementById('gemini-key-input').value || '').trim();
+      try {
+        if (val) localStorage.setItem('fr_hub_gemini_key', val);
+        else localStorage.removeItem('fr_hub_gemini_key');
+      } catch (e) {}
+      closeApiKeyModal();
+      if (val) {
+        setAudioEngine('ai');
+        showVoiceNotice('已保存本地 API Key，已切换至「✨ AI 真人音」模式。');
+      } else if (isExternalSite()) {
+        setAudioEngine('local');
+      }
+    }
+
+    function setAudioEngine(mode) {
+      if (mode === 'ai' && isExternalSite() && !getSavedApiKey()) {
+        openApiKeyModal();
+        return;
+      }
+      state.audioEngine = mode;
+      const aiBtn = document.getElementById('engine-ai');
+      const localBtn = document.getElementById('engine-local');
+      const aiWrap = document.getElementById('ai-voice-wrap');
+      const localWrap = document.getElementById('local-voice-wrap');
+
+      if (mode === 'ai') {
+        aiBtn.className = 'px-2.5 py-1 text-xs font-bold rounded-lg transition-all bg-frblue-800 text-white shadow-sm';
+        localBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-800';
+        aiWrap.classList.remove('hidden');
+        localWrap.classList.add('hidden');
+        document.getElementById('voice-notice').classList.add('hidden');
+      } else {
+        localBtn.className = 'px-2.5 py-1 text-xs font-bold rounded-lg transition-all bg-white text-frblue-800 shadow-sm';
+        aiBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-800';
+        localWrap.classList.remove('hidden');
+        aiWrap.classList.add('hidden');
+      }
+    }
+
+    function onAiVoiceChange(val) {
+      const [voiceName, accent] = val.split('|');
+      state.aiVoiceName = voiceName || 'Aoede';
+      state.aiAccent = accent || 'fr-FR';
+    }
+
+    function setTtsLoading(isLoading) {
+      const badge = document.getElementById('tts-loading-badge');
+      const icon = document.getElementById('audio-status-icon');
+      if (!badge || !icon) return;
+      if (isLoading) {
+        badge.classList.remove('hidden');
+        icon.textContent = '⏳';
+      } else {
+        badge.classList.add('hidden');
+        icon.textContent = '🎧';
+      }
+    }
+
+    function stopAllAudio() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (currentAiAudio) {
+        currentAiAudio.pause();
+        currentAiAudio.onended = null;
+        currentAiAudio = null;
+      }
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function pcmToWav(pcm16, sampleRate) {
+      const numChannels = 1;
+      const byteRate = sampleRate * numChannels * 2;
+      const blockAlign = numChannels * 2;
+      const dataSize = pcm16.length * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < pcm16.length; i++, offset += 2) {
+        view.setInt16(offset, pcm16[i], true);
+      }
+      return new Blob([view], { type: 'audio/wav' });
+    }
+
+    async function fetchGeminiTtsUrl(text, isSingleLetter) {
+      const cacheKey = `${state.aiVoiceName}|${state.aiAccent}|${isSingleLetter ? 'L:' : ''}${text}`;
+      if (aiAudioCache.has(cacheKey)) {
+        return aiAudioCache.get(cacheKey);
+      }
+
+      const accentDesc = state.aiAccent === 'fr-CA'
+        ? 'français québécois naturel (Canada)'
+        : 'français standard naturel (France)';
+
+      const promptText = isSingleLetter
+        ? `Prononce uniquement le nom de cette lettre de l'alphabet français en ${accentDesc}, de façon nette et sans ajouter aucun autre mot : ${text}`
+        : `Prononce clairement et naturellement en ${accentDesc}, comme un professeur de français natif, sans ajouter de commentaire : ${text}`;
+
+      const apiKey = getSavedApiKey() || "";
+      if (isExternalSite() && !apiKey) {
+        throw new Error('Missing API key on external host');
+      }
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: state.aiVoiceName }
+            }
+          }
+        },
+        model: "gemini-2.5-flash-preview-tts"
+      };
+
+      const delays = [1000, 2000, 4000];
+      let lastErr = null;
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            if (response.status === 400 || response.status === 401 || response.status === 403) {
+              throw Object.assign(new Error(`HTTP ${response.status}`), { noRetry: true });
+            }
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const result = await response.json();
+          const part = result?.candidates?.[0]?.content?.parts?.[0];
+          const audioData = part?.inlineData?.data;
+          const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+          if (!audioData) throw new Error('Empty audio payload');
+
+          const rateMatch = mimeType.match(/rate=(\d+)/);
+          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+          const pcmBuffer = base64ToArrayBuffer(audioData);
+          const pcm16 = new Int16Array(pcmBuffer);
+          const wavBlob = pcmToWav(pcm16, sampleRate);
+          const audioUrl = URL.createObjectURL(wavBlob);
+
+          aiAudioCache.set(cacheKey, audioUrl);
+          return audioUrl;
+        } catch (err) {
+          lastErr = err;
+          if (err && err.noRetry) break;
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+      throw lastErr;
+    }
+
+    function initVoices() {
+      const sel = document.getElementById('voice-select');
+      if (!sel) return;
+      if (!('speechSynthesis' in window)) {
+        sel.innerHTML = '<option value="">浏览器不支持语音</option>';
+        return;
+      }
+
+      const qualityRank = v => {
+        const n = (v.name || '').toLowerCase();
+        if (n.includes('natural') || n.includes('neural')) return 0;
+        if (n.includes('enhanced') || n.includes('premium') || n.includes('siri') || n.includes('google')) return 1;
+        return 2;
+      };
+
+      const load = () => {
+        const all = window.speechSynthesis.getVoices();
+        const frVoices = all.filter(v => (v.lang || '').toLowerCase().startsWith('fr'));
+
+        frVoices.sort((a, b) => {
+          const qDiff = qualityRank(a) - qualityRank(b);
+          if (qDiff !== 0) return qDiff;
+          const aFR = a.lang.toLowerCase().includes('fr-fr') ? 0 : (a.lang.toLowerCase().includes('fr-ca') ? 1 : 2);
+          const bFR = b.lang.toLowerCase().includes('fr-fr') ? 0 : (b.lang.toLowerCase().includes('fr-ca') ? 1 : 2);
+          return aFR - bFR;
+        });
+
+        state.voices = frVoices;
+
+        if (frVoices.length === 0) {
+          sel.innerHTML = '<option value="">系统默认法语 (fr-FR)</option>';
+          return;
+        }
+
+        const currentValid = frVoices.some(v => v.voiceURI === state.selectedVoiceURI);
+        if (!currentValid) {
+          state.selectedVoiceURI = frVoices[0].voiceURI;
+        }
+
+        sel.innerHTML = frVoices.map(v => {
+          const lang = v.lang.toLowerCase();
+          const flag = lang.includes('ca') ? '🇨🇦 魁北克' : (lang.includes('fr') ? '🇫🇷 法国' : v.lang);
+          const q = qualityRank(v);
+          const tag = q === 0 ? ' ✨拟真' : (q === 1 ? ' ⭐增强' : '');
+          const shortName = v.name.replace(/Microsoft |Google |Apple /gi, '').split('(')[0].trim();
+          const selected = v.voiceURI === state.selectedVoiceURI ? 'selected' : '';
+          return `<option value="${escAttr(v.voiceURI)}" ${selected}>${flag} · ${escAttr(shortName)}${tag}</option>`;
+        }).join('');
+      };
+
+      load();
+      window.speechSynthesis.onvoiceschanged = load;
+    }
+
+    function onVoiceChange(uri) {
+      state.selectedVoiceURI = uri;
+    }
+
+    function showVoiceNotice(msg) {
+      const box = document.getElementById('voice-notice');
+      const txt = document.getElementById('voice-notice-text');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function setSpeed(val) {
+      state.speed = val;
+      const b1 = document.getElementById('speed-1');
+      const b2 = document.getElementById('speed-065');
+      if (val === 1.0) {
+        b1.className = 'px-2.5 sm:px-3 py-1 text-xs font-semibold rounded-lg transition-all bg-white text-frblue-800 shadow-sm';
+        b2.className = 'px-2.5 sm:px-3 py-1 text-xs font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-800';
+      } else {
+        b2.className = 'px-2.5 sm:px-3 py-1 text-xs font-semibold rounded-lg transition-all bg-white text-frblue-800 shadow-sm';
+        b1.className = 'px-2.5 sm:px-3 py-1 text-xs font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-800';
+      }
+    }
+
+    function speakLocalFallback(text, rate, onEnd) {
+      if (!('speechSynthesis' in window)) {
+        if (onEnd) onEnd();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'fr-FR';
+      utter.rate = rate;
+      const chosen = state.voices.find(v => v.voiceURI === state.selectedVoiceURI);
+      if (chosen) {
+        utter.voice = chosen;
+        utter.lang = chosen.lang;
+      }
+      utter.onend = () => { if (onEnd) onEnd(); };
+      utter.onerror = () => { if (onEnd) onEnd(); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakText(text, rateOverride = null, onEnd = null, updateBar = true, displayLabel = null, isSingleLetter = false) {
+      if (!text || text === '--') {
+        if (onEnd) onEnd();
+        return;
+      }
+      const cleanText = String(text).trim();
+      const targetRate = rateOverride !== null ? rateOverride : state.speed;
+
+      if (updateBar) {
+        state.lastSpoken = cleanText;
+        state.lastSpokenIsLetter = isSingleLetter;
+        state.lastSpokenDisplay = displayLabel || cleanText;
+        const lbl = document.getElementById('last-spoken-label');
+        if (lbl) lbl.textContent = state.lastSpokenDisplay;
+        const btnReplay = document.getElementById('btn-replay-last');
+        if (btnReplay) btnReplay.disabled = false;
+        updateCompareBtnState();
+      }
+
+      stopAllAudio();
+      const reqId = ++state.ttsReqId;
+
+      if (state.audioEngine === 'local') {
+        const localText = isSingleLetter && cleanText.toLowerCase() === 'e' ? 'euh' : cleanText;
+        speakLocalFallback(localText, targetRate, onEnd);
+        return;
+      }
+
+      setTtsLoading(true);
+      fetchGeminiTtsUrl(cleanText, isSingleLetter)
+        .then(url => {
+          if (reqId !== state.ttsReqId) return;
+          setTtsLoading(false);
+          const audio = new Audio(url);
+          audio.playbackRate = targetRate;
+          currentAiAudio = audio;
+          audio.onended = () => {
+            if (currentAiAudio === audio) currentAiAudio = null;
+            if (onEnd) onEnd();
+          };
+          audio.onerror = () => {
+            if (currentAiAudio === audio) currentAiAudio = null;
+            const localText = isSingleLetter && cleanText.toLowerCase() === 'e' ? 'euh' : cleanText;
+            speakLocalFallback(localText, targetRate, onEnd);
+          };
+          audio.play().catch(() => {
+            const localText = isSingleLetter && cleanText.toLowerCase() === 'e' ? 'euh' : cleanText;
+            speakLocalFallback(localText, targetRate, onEnd);
+          });
+        })
+        .catch(() => {
+          if (reqId !== state.ttsReqId) return;
+          setTtsLoading(false);
+          if (isExternalSite() && !getSavedApiKey()) {
+            setAudioEngine('local');
+            showVoiceNotice('当前为外网环境且未配置 API Key，已切至本地引擎。点右上角「🔑 AI 密钥」查看免费拟真语音方案。');
+          }
+          const localText = isSingleLetter && cleanText.toLowerCase() === 'e' ? 'euh' : cleanText;
+          speakLocalFallback(localText, targetRate, onEnd);
+        });
+    }
+
+    function speakSequence(items, isLetterSeq = false) {
+      const token = ++state.seqToken;
+      const valid = items.filter(x => x && x !== '--');
+      if (!valid.length) return;
+      let i = 0;
+      const next = () => {
+        if (token !== state.seqToken || i >= valid.length) return;
+        const cur = valid[i++];
+        speakText(cur, null, () => {
+          if (token !== state.seqToken) return;
+          setTimeout(next, isLetterSeq ? 260 : 380);
+        }, true, isLetterSeq ? `${cur.toUpperCase()}（拼读中）` : cur, isLetterSeq);
+      };
+      next();
+    }
+
+    function spellWordLetters(word) {
+      const letters = word.replace(/[^a-zA-ZÀ-ÿ]/g, '').split('').map(ch =>
+        ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      ).filter(Boolean);
+      speakSequence(letters, true);
+    }
+
+    /* ==========================================================================
+       5. RECORDING & ALTERNATE COMPARE
+       ========================================================================== */
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordedUrl = null;
+    let isRecording = false;
+    let recordingStream = null;
+
+    function updateCompareBtnState() {
+      const btn = document.getElementById('btn-compare');
+      if (!btn) return;
+      btn.disabled = !(recordedUrl && state.lastSpoken);
+    }
+
+    function showRecError(msg) {
+      const el = document.getElementById('rec-error');
+      if (!el) return;
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+      } else {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function replayLastSpoken() {
+      if (!state.lastSpoken) return;
+      speakText(state.lastSpoken, null, null, false, state.lastSpokenDisplay, state.lastSpokenIsLetter);
+    }
+
+    async function toggleRecording() {
+      showRecError('');
+      const btn = document.getElementById('btn-record');
+      const dot = document.getElementById('rec-dot');
+      const txt = document.getElementById('rec-btn-text');
+      const status = document.getElementById('rec-status');
+
+      if (isRecording && mediaRecorder) {
+        mediaRecorder.stop();
+        isRecording = false;
+        btn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-coral-50 hover:bg-coral-100 text-coral-700 border border-coral-200 text-xs font-semibold transition-all active:scale-95';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-coral-600';
+        txt.textContent = '🎙️ 录音';
+        if (status) status.textContent = '录音已保存';
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showRecError('当前浏览器环境不支持麦克风录音，请使用 Chrome / Edge / Safari 并通过 HTTPS 打开。');
+        return;
+      }
+
+      try {
+        stopAllAudio();
+        recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(recordingStream);
+        mediaRecorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          recordedUrl = URL.createObjectURL(blob);
+          updateCompareBtnState();
+          if (recordingStream) {
+            recordingStream.getTracks().forEach(t => t.stop());
+            recordingStream = null;
+          }
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        btn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-coral-600 text-white border border-coral-700 text-xs font-semibold transition-all recording-pulse';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-white';
+        txt.textContent = '⏹️ 停止';
+        if (status) status.textContent = '正在录音...';
+      } catch (err) {
+        showRecError('无法访问麦克风，请检查浏览器权限设置。');
+      }
+    }
+
+    function playAlternateCompare() {
+      if (!recordedUrl || !state.lastSpoken) return;
+      const status = document.getElementById('rec-status');
+      if (status) status.textContent = '🔊 播放原声...';
+      speakText(state.lastSpoken, null, () => {
+        setTimeout(() => {
+          if (status) status.textContent = '🎙️ 播放我的录音...';
+          const userAudio = new Audio(recordedUrl);
+          userAudio.onended = () => { if (status) status.textContent = '对比完成'; };
+          userAudio.play().catch(() => { if (status) status.textContent = ''; });
+        }, 350);
+      }, false, state.lastSpokenDisplay, state.lastSpokenIsLetter);
+    }
+
+    /* ==========================================================================
+       6. SHARED UI HELPERS
+       ========================================================================== */
+    function renderModuleNotesCard(modId) {
+      const notes = MODULE_NOTES[modId];
+      if (!notes) return '';
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+          <div class="bg-white rounded-2xl border border-frblue-200/80 p-4 shadow-xs">
+            <div class="text-xs font-extrabold text-frblue-800 uppercase tracking-wider mb-2">🎯 本单元核心重点</div>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed list-disc list-inside">
+              ${notes.focus.map(f => `<li>${f}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="bg-rose-50/60 rounded-2xl border border-rose-200/80 p-4 shadow-xs">
+            <div class="text-xs font-extrabold text-rose-700 uppercase tracking-wider mb-2">⚠️ 易混淆避坑点</div>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed list-disc list-inside">
+              ${notes.confuse.map(c => `<li>${c}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWordChip(word, extraClass = '') {
+      const irreg = state.highlightIrregulars ? getIrregularInfo(word) : null;
+      if (irreg) {
+        return `
+          <span class="inline-flex items-center rounded-xl bg-amber-50 border border-amber-300 shadow-2xs overflow-hidden ${extraClass}">
+            <button onclick="speakText('${escAttr(word)}')"
+              class="px-2.5 py-1 text-xs sm:text-sm font-semibold text-amber-950 hover:bg-amber-100 transition-colors">
+              ${escAttr(word)}
+            </button>
+            <button onclick="openIrregModal('${escAttr(word)}')" title="查看破规解析"
+              class="px-1.5 py-1 text-[10px] font-bold bg-amber-200/80 hover:bg-amber-300 text-amber-900 border-l border-amber-300 transition-colors">
+              ⚠️特例
+            </button>
+          </span>
+        `;
+      }
+      return `
+        <button onclick="speakText('${escAttr(word)}')"
+          class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-frblue-50 hover:text-frblue-800 border border-slate-200/80 hover:border-frblue-200 text-xs sm:text-sm font-semibold text-slate-800 transition-all active:scale-95 ${extraClass}">
+          ${escAttr(word)}
+        </button>
+      `;
+    }
+
+    function renderVowelCard(v) {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-xl bg-frblue-800 text-white font-mono text-base font-extrabold">${v.ipa}</span>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${v.tip}</p>
+            </div>
+          </div>
+          <div class="space-y-2 border-t border-slate-100 pt-2.5">
+            ${v.rules.map(r => `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 bg-slate-50/70 rounded-xl px-3 py-2">
+                <span class="text-xs font-medium text-slate-600">${r.text}</span>
+                <div class="flex flex-wrap gap-1.5">
+                  ${r.words.map(w => renderWordChip(w)).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          ${v.note ? `<div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">${v.note}</div>` : ''}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       7. MODULE RENDERERS (M1 - M8 & IRREG)
+       ========================================================================== */
+    function renderM1() {
+      const d = DATA.m1;
+      return `
+        <div class="space-y-6">
+          <!-- Notions -->
+          <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${d.notions.map(n => `
+              <div class="rounded-2xl p-4 border shadow-xs ${n.highlight ? 'bg-coral-50/70 border-coral-200' : 'bg-white border-slate-200'}">
+                <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold mb-2 ${n.highlight ? 'bg-coral-600 text-white' : 'bg-frblue-100 text-frblue-800'}">${n.badge}</span>
+                <h3 class="text-sm font-extrabold text-slate-900 mb-1">${n.title}</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">${n.desc}</p>
+              </div>
+            `).join('')}
+          </section>
+
+          <!-- 26 Alphabet Grid -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">26 个法语字母点读表</h3>
+                <p class="text-xs text-slate-500 mt-0.5">点击任意卡片发出该字母纯正法语读音</p>
+              </div>
+              <button onclick="speakSequence(DATA.m1.alphabet.map(x => x.l.toLowerCase()), true)"
+                class="px-3 py-1.5 rounded-xl bg-frblue-50 hover:bg-frblue-100 text-frblue-800 border border-frblue-200 text-xs font-bold">
+                ▶️ 顺序连读 A–Z
+              </button>
+            </div>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-2.5">
+              ${d.alphabet.map(a => `
+                <button onclick="speakText('${escAttr(a.l.toLowerCase())}', null, null, true, '${escAttr(a.l)} ${escAttr(a.ipa)}', true)"
+                  class="flex flex-col items-center justify-center py-3 px-2 rounded-2xl bg-white hover:bg-frblue-50 border border-slate-200 hover:border-frblue-300 shadow-2xs transition-all active:scale-95">
+                  <span class="text-base sm:text-lg font-extrabold text-slate-900">${a.l} ${a.l.toLowerCase()}</span>
+                  <span class="text-xs font-mono text-slate-500 mt-0.5">${a.ipa}</span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Names Spelling -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+            <h3 class="text-base font-extrabold text-slate-900 mb-1">法语热门姓名朗读与拼读</h3>
+            <p class="text-xs text-slate-500 mb-3">点击名字听整词发音，点击「拼读」逐字母报读</p>
+            <div class="flex flex-wrap gap-2">
+              ${d.names.map(name => `
+                <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
+                  <button onclick="speakText('${escAttr(name)}')" class="px-3 py-1.5 text-sm font-bold text-slate-800 hover:bg-frblue-50 hover:text-frblue-800 transition-colors">
+                    ${escAttr(name)}
+                  </button>
+                  <button onclick="spellWordLetters('${escAttr(name)}')" class="px-2 py-1.5 text-[11px] font-semibold bg-white hover:bg-coral-50 text-coral-700 border-l border-slate-200 transition-colors">
+                    拼读
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Sigles -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+            <h3 class="text-base font-extrabold text-slate-900 mb-1">法语高频缩写朗读（练习字母连读）</h3>
+            <p class="text-xs text-slate-500 mb-3">点击卡片按法语字母逐个朗读</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+              ${d.sigles.map(s => `
+                <button onclick="spellWordLetters('${escAttr(s.code)}')"
+                  class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-frblue-50 border border-slate-200 hover:border-frblue-200 text-left transition-all active:scale-95">
+                  <span class="font-extrabold text-frblue-800 text-sm tracking-wide">${s.code}</span>
+                  <span class="text-xs text-slate-500 truncate ml-2">${s.zh}</span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function startM2Quiz() {
+      const pool = DATA.m2.quizPairs;
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      const ans = item.pair[Math.floor(Math.random() * 2)];
+      state.m2Quiz = { ...state.m2Quiz, active: true, item, ans, answered: false, fb: '' };
+      renderContent();
+      setTimeout(() => speakText(ans, null, null, false), 120);
+    }
+
+    function answerM2Quiz(choice) {
+      const q = state.m2Quiz;
+      if (q.answered) return;
+      q.answered = true;
+      q.total++;
+      if (choice === q.ans) {
+        q.correct++;
+        q.fb = `✅ 正确！刚才播放的是 ${q.ans}（${q.item.tag}）。`;
+      } else {
+        q.fb = `❌ 听混啦！正确答案是 ${q.ans}（${q.item.tag}），可点下方单词对比听。`;
+      }
+      renderContent();
+    }
+
+    function renderM2() {
+      const q = state.m2Quiz;
+      return `
+        <div class="space-y-6">
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${DATA.m2.vowels.map(renderVowelCard).join('')}
+          </section>
+
+          <!-- M2 Blind Quiz -->
+          <section class="bg-white rounded-2xl border border-frblue-200 p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">🎧 [y]/[u] 与 [e]/[ɛ] 听音辨词小测</h3>
+                <p class="text-xs text-slate-500">盲听播放一个单词，选出你听到的正确拼写</p>
+              </div>
+              <div class="text-xs font-bold text-frblue-800 bg-frblue-50 px-3 py-1 rounded-xl">
+                得分：${q.correct} / ${q.total}
+              </div>
+            </div>
+            ${!q.active ? `
+              <button onclick="startM2Quiz()" class="px-4 py-2.5 rounded-xl bg-frblue-800 hover:bg-frblue-900 text-white text-sm font-bold shadow-xs">
+                ▶️ 开始盲听测验
+              </button>
+            ` : `
+              <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                  <button onclick="speakText('${escAttr(q.ans)}', null, null, false)" class="px-4 py-2 rounded-xl bg-frblue-100 hover:bg-frblue-200 text-frblue-900 text-xs font-bold">
+                    🔊 重播题目音频
+                  </button>
+                  <span class="text-xs font-semibold text-slate-500">考查对立：${q.item.tag}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 max-w-md">
+                  ${q.item.pair.map(opt => {
+                    let cls = 'bg-slate-50 hover:bg-frblue-50 border-slate-200 text-slate-900';
+                    if (q.answered) {
+                      cls = opt === q.ans ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-400';
+                    }
+                    return `<button onclick="answerM2Quiz('${escAttr(opt)}')" class="py-3 px-4 rounded-xl border-2 text-base font-extrabold transition-all ${cls}">${escAttr(opt)}</button>`;
+                  }).join('')}
+                </div>
+                ${q.answered ? `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <span>${q.fb}</span>
+                    <div class="flex items-center gap-2">
+                      ${q.item.pair.map(w => `<button onclick="speakText('${escAttr(w)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold hover:bg-frblue-50">🔊 ${escAttr(w)}</button>`).join('')}
+                      <button onclick="startM2Quiz()" class="px-3.5 py-1.5 rounded-xl bg-frblue-800 text-white text-xs font-bold">下一题 →</button>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function startM3Quiz() {
+      const pool = DATA.m3.quizPairs;
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      const ans = item.pair[Math.floor(Math.random() * 2)];
+      state.m3Quiz = { ...state.m3Quiz, active: true, item, ans, answered: false, fb: '' };
+      renderContent();
+      setTimeout(() => speakText(ans, null, null, false), 120);
+    }
+
+    function answerM3Quiz(choice) {
+      const q = state.m3Quiz;
+      if (q.answered) return;
+      q.answered = true;
+      q.total++;
+      if (choice === q.ans) {
+        q.correct++;
+        q.fb = `✅ 正确！刚才播放的是 ${q.ans}（${q.item.tag}）。`;
+      } else {
+        q.fb = `❌ 答错了，正确答案是 ${q.ans}（${q.item.tag}）。`;
+      }
+      renderContent();
+    }
+
+    function renderM3() {
+      const q = state.m3Quiz;
+      return `
+        <div class="space-y-6">
+          ${DATA.m3.pairs.map(group => `
+            <section class="space-y-3">
+              <h3 class="text-base font-extrabold text-slate-900">${group.title}</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${renderVowelCard(group.left)}
+                ${renderVowelCard(group.right)}
+              </div>
+            </section>
+          `).join('')}
+
+          <section class="bg-white rounded-2xl border border-frblue-200 p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">🎧 [o]/[ɔ] 与 [ø]/[œ] 开闭圆唇盲听自测</h3>
+                <p class="text-xs text-slate-500">辨别闭口圆唇与开口圆唇的细微差距</p>
+              </div>
+              <div class="text-xs font-bold text-frblue-800 bg-frblue-50 px-3 py-1 rounded-xl">
+                得分：${q.correct} / ${q.total}
+              </div>
+            </div>
+            ${!q.active ? `
+              <button onclick="startM3Quiz()" class="px-4 py-2.5 rounded-xl bg-frblue-800 hover:bg-frblue-900 text-white text-sm font-bold">
+                ▶️ 开始盲听测验
+              </button>
+            ` : `
+              <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                  <button onclick="speakText('${escAttr(q.ans)}', null, null, false)" class="px-4 py-2 rounded-xl bg-frblue-100 hover:bg-frblue-200 text-frblue-900 text-xs font-bold">
+                    🔊 重播题目音频
+                  </button>
+                  <span class="text-xs font-semibold text-slate-500">考查对立：${q.item.tag}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 max-w-md">
+                  ${q.item.pair.map(opt => {
+                    let cls = 'bg-slate-50 hover:bg-frblue-50 border-slate-200 text-slate-900';
+                    if (q.answered) {
+                      cls = opt === q.ans ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-400';
+                    }
+                    return `<button onclick="answerM3Quiz('${escAttr(opt)}')" class="py-3 px-4 rounded-xl border-2 text-base font-extrabold transition-all ${cls}">${escAttr(opt)}</button>`;
+                  }).join('')}
+                </div>
+                ${q.answered ? `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <span>${q.fb}</span>
+                    <div class="flex items-center gap-2">
+                      ${q.item.pair.map(w => `<button onclick="speakText('${escAttr(w)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold hover:bg-frblue-50">🔊 ${escAttr(w)}</button>`).join('')}
+                      <button onclick="startM3Quiz()" class="px-3.5 py-1.5 rounded-xl bg-frblue-800 text-white text-xs font-bold">下一题 →</button>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function getM4AllPairs() {
+      const list = [];
+      [DATA.m4.matrix1, DATA.m4.matrix2].forEach(m => {
+        m.rows.forEach(r => {
+          r.cells.forEach(c => {
+            const arr = Array.isArray(c) ? c : c.pair;
+            if (arr && arr.length === 2) list.push({ pair: arr, tag: r.label });
+          });
+        });
+      });
+      return list;
+    }
+
+    function startM4Quiz() {
+      const pool = getM4AllPairs();
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      const ans = item.pair[Math.floor(Math.random() * 2)];
+      state.m4Quiz = { ...state.m4Quiz, active: true, item, ans, answered: false, fb: '' };
+      renderContent();
+      setTimeout(() => speakText(ans, null, null, false), 120);
+    }
+
+    function answerM4Quiz(choice) {
+      const q = state.m4Quiz;
+      if (q.answered) return;
+      q.answered = true;
+      q.total++;
+      if (choice === q.ans) {
+        q.correct++;
+        q.fb = `✅ 听得很准！正确答案是 ${q.ans}（${q.item.tag}）。`;
+      } else {
+        q.fb = `❌ 清浊听混了！正确答案是 ${q.ans}（${q.item.tag}）。`;
+      }
+      renderContent();
+    }
+
+    function renderPairMatrix(matrix, title) {
+      return `
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs overflow-x-auto">
+          <h3 class="text-base font-extrabold text-slate-900 mb-3">${title}</h3>
+          <table class="w-full min-w-[640px] border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr>
+                <th class="p-2 bg-slate-100 rounded-tl-xl text-left font-bold text-slate-600">清–浊</th>
+                ${matrix.cols.map(c => `<th class="p-2 bg-coral-100 text-coral-800 font-mono font-extrabold text-center border-l border-white">${c}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${matrix.rows.map((r, rIdx) => `
+                <tr class="${rIdx % 2 === 0 ? 'bg-slate-50/50' : 'bg-white'} border-t border-slate-100">
+                  <td class="p-2 font-mono font-extrabold text-frblue-800 bg-frblue-50/60 whitespace-nowrap">
+                    <button onclick="speakSequence(${escAttr(JSON.stringify(r.cells.flatMap(c => Array.isArray(c) ? c : c.pair)))})"
+                      class="hover:underline" title="连读整行">${r.label} ▶</button>
+                  </td>
+                  ${r.cells.map(c => {
+                    const isObj = !Array.isArray(c);
+                    const arr = isObj ? c.pair : c;
+                    const hl = isObj && c.highlight;
+                    return `
+                      <td class="p-2 text-center border-l border-slate-100 ${hl ? 'bg-coral-50 ring-2 ring-inset ring-coral-400 rounded-lg' : ''}">
+                        <div class="flex flex-wrap items-center justify-center gap-1">
+                          ${arr.map(w => renderWordChip(w, hl ? '!bg-white !border-coral-300' : '')).join('<span class="text-slate-300">–</span>')}
+                        </div>
+                        ${hl ? '<div class="text-[10px] font-bold text-coral-700 mt-1">★ 教材重点标注</div>' : ''}
+                      </td>
+                    `;
+                  }).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </section>
+      `;
+    }
+
+    function renderM4() {
+      const q = state.m4Quiz;
+      return `
+        <div class="space-y-6">
+          <!-- 6 Voiceless vs Voiced Pairs -->
+          <section class="space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900">6 对清浊辅音同屏对照</h3>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${DATA.m4.pairs.map(p => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="px-2 py-0.5 rounded-lg bg-slate-800 text-white font-mono text-sm font-extrabold">${p.voiceless.ipa}</span>
+                      <span class="text-[11px] font-bold text-slate-500">清辅音（不送气）</span>
+                    </div>
+                    <div class="space-y-1.5">
+                      ${p.voiceless.rules.map(r => `
+                        <div>
+                          <div class="text-[11px] text-slate-500 mb-1">${r.text}</div>
+                          <div class="flex flex-wrap gap-1">${r.words.map(w => renderWordChip(w)).join('')}</div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="bg-frblue-50/40 rounded-xl p-3 border border-frblue-200/70">
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="px-2 py-0.5 rounded-lg bg-frblue-800 text-white font-mono text-sm font-extrabold">${p.voiced.ipa}</span>
+                      <span class="text-[11px] font-bold text-frblue-700">浊辅音（声带振动）</span>
+                    </div>
+                    <div class="space-y-1.5">
+                      ${p.voiced.rules.map(r => `
+                        <div>
+                          <div class="text-[11px] text-slate-500 mb-1">${r.text}</div>
+                          <div class="flex flex-wrap gap-1">${r.words.map(w => renderWordChip(w)).join('')}</div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 5 Independent Consonants -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+            <h3 class="text-base font-extrabold text-slate-900 mb-3">5 个独立辅音</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              ${DATA.m4.independent.map(c => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span class="px-2 py-0.5 rounded-lg bg-frblue-800 text-white font-mono text-sm font-extrabold">${c.ipa}</span>
+                    <span class="text-xs text-slate-500">${c.text}</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 mt-2">${c.words.map(w => renderWordChip(w)).join('')}</div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Two Contrast Matrices -->
+          ${renderPairMatrix(DATA.m4.matrix1, '清浊对打矩阵 1（搭配圆唇元音）')}
+          ${renderPairMatrix(DATA.m4.matrix2, '清浊对打矩阵 2（搭配基础元音）')}
+
+          <!-- M4 Blind Quiz -->
+          <section class="bg-white rounded-2xl border border-frblue-200 p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">🎧 清浊辅音盲听二选一</h3>
+                <p class="text-xs text-slate-500">专治不送气清辅音与浊辅音听混痛点</p>
+              </div>
+              <div class="text-xs font-bold text-frblue-800 bg-frblue-50 px-3 py-1 rounded-xl">得分：${q.correct} / ${q.total}</div>
+            </div>
+            ${!q.active ? `
+              <button onclick="startM4Quiz()" class="px-4 py-2.5 rounded-xl bg-frblue-800 hover:bg-frblue-900 text-white text-sm font-bold">
+                ▶️ 开始清浊盲听
+              </button>
+            ` : `
+              <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                  <button onclick="speakText('${escAttr(q.ans)}', null, null, false)" class="px-4 py-2 rounded-xl bg-frblue-100 hover:bg-frblue-200 text-frblue-900 text-xs font-bold">
+                    🔊 重播题目音频
+                  </button>
+                  <span class="text-xs font-semibold text-slate-500">考查对立：${q.item.tag}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 max-w-md">
+                  ${q.item.pair.map(opt => {
+                    let cls = 'bg-slate-50 hover:bg-frblue-50 border-slate-200 text-slate-900';
+                    if (q.answered) cls = opt === q.ans ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-400';
+                    return `<button onclick="answerM4Quiz('${escAttr(opt)}')" class="py-3 px-4 rounded-xl border-2 text-base font-extrabold transition-all ${cls}">${escAttr(opt)}</button>`;
+                  }).join('')}
+                </div>
+                ${q.answered ? `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <span>${q.fb}</span>
+                    <div class="flex items-center gap-2">
+                      ${q.item.pair.map(w => `<button onclick="speakText('${escAttr(w)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold hover:bg-frblue-50">🔊 ${escAttr(w)}</button>`).join('')}
+                      <button onclick="startM4Quiz()" class="px-3.5 py-1.5 rounded-xl bg-frblue-800 text-white text-xs font-bold">下一题 →</button>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function startM5Quiz() {
+      const pool = DATA.m5.quizWords;
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      state.m5Quiz = { ...state.m5Quiz, active: true, item, answered: false, fb: '' };
+      renderContent();
+      setTimeout(() => speakText(item.word, null, null, false), 120);
+    }
+
+    function answerM5Quiz(choice) {
+      const q = state.m5Quiz;
+      if (q.answered) return;
+      q.answered = true;
+      q.total++;
+      if (choice === q.item.ans) {
+        q.correct++;
+        q.fb = `✅ 正确！单词 ${q.item.word} 包含鼻腔元音 ${q.item.ans}。`;
+      } else {
+        q.fb = `❌ 答错了！单词 ${q.item.word} 的鼻腔元音是 ${q.item.ans}。`;
+      }
+      renderContent();
+    }
+
+    function renderM5() {
+      const q = state.m5Quiz;
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${DATA.m5.nasals.map(renderVowelCard).join('')}
+          </div>
+
+          <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs sm:text-sm text-amber-950 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-extrabold text-amber-800 mb-1">🚨 鼻腔元音破坏规则（高频必考）</div>
+              <p>鼻腔元音字母组合后面<strong>不能有元音字母</strong>，也<strong>不能再接 m 或 n</strong>，否则会破坏鼻腔音！</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="speakSequence(['un', 'une'])" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 font-bold text-xs hover:bg-amber-100">🔊 un [œ̃] vs une [yn]</button>
+              <button onclick="speakSequence(['son', 'sone'])" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 font-bold text-xs hover:bg-amber-100">🔊 son [sɔ̃] vs sone [sɔn]</button>
+            </div>
+          </div>
+
+          ${renderPairMatrix(DATA.m5.matrix, '鼻腔元音 × 清浊辅音对比矩阵')}
+
+          <!-- M5 4-Choice Nasal Quiz -->
+          <section class="bg-white rounded-2xl border border-frblue-200 p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">🎧 鼻腔元音四选一盲听</h3>
+                <p class="text-xs text-slate-500">听单词，判断它包含哪一个鼻腔元音</p>
+              </div>
+              <div class="text-xs font-bold text-frblue-800 bg-frblue-50 px-3 py-1 rounded-xl">得分：${q.correct} / ${q.total}</div>
+            </div>
+            ${!q.active ? `
+              <button onclick="startM5Quiz()" class="px-4 py-2.5 rounded-xl bg-frblue-800 hover:bg-frblue-900 text-white text-sm font-bold">
+                ▶️ 开始鼻腔音盲听
+              </button>
+            ` : `
+              <div class="space-y-3">
+                <button onclick="speakText('${escAttr(q.item.word)}', null, null, false)" class="px-4 py-2 rounded-xl bg-frblue-100 hover:bg-frblue-200 text-frblue-900 text-xs font-bold">
+                  🔊 重播题目音频
+                </button>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-lg">
+                  ${['[ɑ̃]', '[ɔ̃]', '[ɛ̃]', '[œ̃]'].map(opt => {
+                    let cls = 'bg-slate-50 hover:bg-frblue-50 border-slate-200 text-slate-900';
+                    if (q.answered) cls = opt === q.item.ans ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-400';
+                    return `<button onclick="answerM5Quiz('${escAttr(opt)}')" class="py-3 px-4 rounded-xl border-2 font-mono text-base font-extrabold transition-all ${cls}">${opt}</button>`;
+                  }).join('')}
+                </div>
+                ${q.answered ? `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <span>${q.fb}</span>
+                    <button onclick="startM5Quiz()" class="px-3.5 py-1.5 rounded-xl bg-frblue-800 text-white text-xs font-bold">下一题 →</button>
+                  </div>
+                ` : ''}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderM6() {
+      return `
+        <div class="space-y-6">
+          <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${DATA.m6.semivowels.map(renderVowelCard).join('')}
+          </section>
+
+          <!-- Semivowel Matrix -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+            <h3 class="text-base font-extrabold text-slate-900 mb-3">半元音连读训练表</h3>
+            <div class="space-y-3">
+              ${DATA.m6.semiMatrix.map(row => `
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <button onclick="speakSequence(${escAttr(JSON.stringify(row.groups.flat()))})"
+                    class="px-3 py-1.5 rounded-xl bg-frblue-800 text-white font-mono text-sm font-extrabold shrink-0 self-start">
+                    ${row.label} ▶
+                  </button>
+                  <div class="flex flex-wrap gap-2">
+                    ${row.groups.map(g => `
+                      <div class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded-xl border border-slate-200">
+                        ${g.map(w => renderWordChip(w, '!bg-transparent !border-0 !px-1.5 !py-0.5')).join('<span class="text-slate-300">–</span>')}
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 13 Consonant Clusters -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">13 个常见辅音群（严禁中间加 [ə] 音）</h3>
+                <p class="text-xs text-slate-500 mt-0.5">示例：place [plas]、apprendre [a-prɑ̃:dr]</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${DATA.m6.clusters.map(c => `<span class="px-2 py-0.5 rounded-lg bg-coral-50 text-coral-700 border border-coral-200 font-mono text-xs font-bold">${c}</span>`).join('')}
+              </div>
+            </div>
+            <div class="space-y-3 mt-4">
+              ${DATA.m6.clusterMatrix.map(row => `
+                <div class="flex flex-col sm:flex-row sm:items-start gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <button onclick="speakSequence(${escAttr(JSON.stringify(row.groups.flat()))})"
+                    class="px-3 py-1.5 rounded-xl bg-slate-800 text-white font-mono text-xs font-extrabold shrink-0 self-start">
+                    ${row.label} ▶
+                  </button>
+                  <div class="flex flex-wrap gap-2">
+                    ${row.groups.map(g => `
+                      <div class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded-xl border border-slate-200">
+                        ${g.map(w => renderWordChip(w, '!bg-transparent !border-0 !px-1.5 !py-0.5')).join('<span class="text-slate-300">–</span>')}
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function startM7Quiz() {
+      const list = [...DATA.m7.xQuizWords].sort(() => Math.random() - 0.5);
+      state.m7Quiz = { active: true, idx: 0, answered: false, correct: 0, total: 0, fb: '', list };
+      renderContent();
+    }
+
+    function answerM7Quiz(choice) {
+      const q = state.m7Quiz;
+      if (q.answered) return;
+      const cur = q.list[q.idx];
+      q.answered = true;
+      q.total++;
+      if (choice === cur.ans) {
+        q.correct++;
+        q.fb = `✅ 正确！${cur.word} 中的 x 读作「${cur.ans}」。`;
+      } else {
+        q.fb = `❌ 答错了！${cur.word} 中的 x 实际读作「${cur.ans}」。`;
+      }
+      renderContent();
+      speakText(cur.word, null, null, false);
+    }
+
+    function nextM7Quiz() {
+      const q = state.m7Quiz;
+      if (q.idx + 1 < q.list.length) {
+        q.idx++;
+        q.answered = false;
+        q.fb = '';
+      } else {
+        q.active = false;
+      }
+      renderContent();
+    }
+
+    function renderM7() {
+      const q = state.m7Quiz;
+      const cur = q.active ? q.list[q.idx] : null;
+      return `
+        <div class="space-y-6">
+          <!-- Liaison, Enchainement, Letter h -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+              <h3 class="text-base font-extrabold text-slate-900">联诵（Liaison）vs 连音（Enchaînement）</h3>
+              <div class="p-3 rounded-xl bg-frblue-50/70 border border-frblue-200/70 space-y-1.5">
+                <div class="text-xs font-extrabold text-frblue-800">联诵（激活原本不发音的词末辅音）</div>
+                <p class="text-xs text-slate-600">词末不发音的辅音字母与后词词首元音合成一个音节：</p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button onclick="speakText('un étudiant')" class="px-3 py-1 rounded-xl bg-white border border-frblue-200 text-xs font-bold text-frblue-900">🔊 un étudiant [œ̃netydjɑ̃]</button>
+                  <button onclick="speakText('les enfants')" class="px-3 py-1 rounded-xl bg-white border border-frblue-200 text-xs font-bold text-frblue-900">🔊 les enfants [lezɑ̃fɑ̃]</button>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70 space-y-1.5">
+                <div class="text-xs font-extrabold text-emerald-800">连音（原本发音的辅音自然连读）</div>
+                <p class="text-xs text-slate-600">词末原本就发音的辅音音素与后词元音自然连接：</p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button onclick="speakText('une étudiante')" class="px-3 py-1 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-900">🔊 une étudiante [ynetydjɑ̃t]</button>
+                  <button onclick="speakText('il aime')" class="px-3 py-1 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-900">🔊 il aime [ilɛm]</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+              <h3 class="text-base font-extrabold text-slate-900">字母 h 的读音：哑音 h vs 嘘音 h</h3>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="text-xs font-extrabold text-slate-800">哑音 h（视为不存在，可省音、可联诵）</div>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  ${['un homme', "l'homme", 'les hommes'].map(w => renderWordChip(w)).join('')}
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
+                <div class="text-xs font-extrabold text-amber-900">嘘音 h（词典标 *，禁止省音、禁止联诵！）</div>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  ${['un héros', 'le héros', 'les héros'].map(w => renderWordChip(w)).join('')}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Letter X 4 Rules -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+            <h3 class="text-base font-extrabold text-slate-900 mb-3">字母 x 的 4 种发音规则</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${DATA.m7.xRules.map(r => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="px-2 py-0.5 rounded-lg bg-coral-600 text-white font-mono text-xs font-extrabold">${r.cat}</span>
+                    <span class="text-xs font-bold text-slate-700">${r.title}</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${r.words.map(item => {
+                      const pure = item.split(' ')[0];
+                      return `<button onclick="speakText('${escAttr(pure)}')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-frblue-50 border border-slate-200 text-xs font-semibold text-slate-800">${escAttr(item)}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Letter X 17-word Classification Quiz -->
+          <section class="bg-white rounded-2xl border border-frblue-200 p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">⚡ 字母 x 17 词发音归类挑战</h3>
+                <p class="text-xs text-slate-500">看词判断其中字母 x 的发音，作答后自动播放验证</p>
+              </div>
+              <div class="text-xs font-bold text-frblue-800 bg-frblue-50 px-3 py-1 rounded-xl">正确：${q.correct} / ${q.total}</div>
+            </div>
+            ${!q.active ? `
+              <button onclick="startM7Quiz()" class="px-4 py-2.5 rounded-xl bg-frblue-800 hover:bg-frblue-900 text-white text-sm font-bold">
+                ▶️ ${q.total > 0 ? '再来一轮 17 词挑战' : '开始 17 词归类挑战'}
+              </button>
+            ` : `
+              <div class="space-y-4">
+                <div class="flex items-center gap-3">
+                  <span class="text-xs font-bold text-slate-400">第 ${q.idx + 1} / ${q.list.length} 题</span>
+                  <span class="text-2xl font-extrabold text-slate-900">${escAttr(cur.word)}</span>
+                  <button onclick="speakText('${escAttr(cur.word)}', null, null, false)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-frblue-50 text-xs font-bold text-slate-600">🔊 听发音</button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-lg">
+                  ${['[ks]', '[gz]', '[s]', '不发音'].map(opt => {
+                    let cls = 'bg-slate-50 hover:bg-frblue-50 border-slate-200 text-slate-900';
+                    if (q.answered) cls = opt === cur.ans ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-400';
+                    return `<button onclick="answerM7Quiz('${escAttr(opt)}')" class="py-2.5 px-3 rounded-xl border-2 font-mono text-sm font-extrabold transition-all ${cls}">${opt}</button>`;
+                  }).join('')}
+                </div>
+                ${q.answered ? `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 flex items-center justify-between gap-2">
+                    <span>${q.fb}</span>
+                    <button onclick="nextM7Quiz()" class="px-3.5 py-1.5 rounded-xl bg-frblue-800 text-white text-xs font-bold shrink-0">
+                      ${q.idx + 1 < q.list.length ? '下一题 →' : '查看完成'}
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function setM8Subtab(idx) {
+      state.m8Subtab = idx;
+      renderContent();
+    }
+
+    function startM8NumQuiz() {
+      const nums = DATA.m8.numbers;
+      const target = nums[Math.floor(Math.random() * nums.length)];
+      const opts = [target];
+      while (opts.length < 4) {
+        const cand = nums[Math.floor(Math.random() * nums.length)];
+        if (!opts.some(x => x.n === cand.n)) opts.push(cand);
+      }
+      opts.sort(() => Math.random() - 0.5);
+      state.m8NumQuiz = { ...state.m8NumQuiz, active: true, target, answered: false, fb: '', options: opts };
+      renderContent();
+      setTimeout(() => speakText(target.fr, null, null, false), 120);
+    }
+
+    function answerM8NumQuiz(n) {
+      const q = state.m8NumQuiz;
+      if (q.answered) return;
+      q.answered = true;
+      if (n === q.target.n) {
+        q.streak++;
+        if (q.streak > q.best) q.best = q.streak;
+        q.fb = `✅ 反应极快！正确答案就是 ${q.target.n}（${q.target.fr} ${q.target.ipa}）。`;
+      } else {
+        q.streak = 0;
+        q.fb = `❌ 听错了！刚才报的是 ${q.target.n}（${q.target.fr} ${q.target.ipa}）。`;
+      }
+      renderContent();
+    }
+
+    function toggleFlashcard(idx) {
+      if (state.revealedCards.has(idx)) state.revealedCards.delete(idx);
+      else state.revealedCards.add(idx);
+      renderContent();
+    }
+
+    function renderM8() {
+      const q = state.m8NumQuiz;
+      return `
+        <div class="space-y-5">
+          <!-- Subtabs -->
+          <div class="flex flex-wrap gap-2">
+            ${['🔢 数字 1–20 与听写', '🃏 40 词看图音标闪卡', '🗣️ 20 句短句 + 18 句绕口令'].map((label, idx) => `
+              <button onclick="setM8Subtab(${idx})"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${state.m8Subtab === idx ? 'bg-frblue-800 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+                ${label}
+              </button>
+            `).join('')}
+          </div>
+
+          ${state.m8Subtab === 0 ? `
+            <div class="space-y-5">
+              <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-base font-extrabold text-slate-900">数字 1–20 点读板</h3>
+                  <button onclick="speakSequence(DATA.m8.numbers.map(x => x.fr))" class="px-3 py-1.5 rounded-xl bg-frblue-50 text-frblue-800 border border-frblue-200 text-xs font-bold">▶️ 连读 1–20</button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
+                  ${DATA.m8.numbers.map(item => {
+                    const irreg = state.highlightIrregulars ? getIrregularInfo(item.fr) : null;
+                    return `
+                      <div class="relative rounded-2xl border p-3 transition-all ${irreg ? 'bg-amber-50/70 border-amber-300' : 'bg-slate-50/70 border-slate-200 hover:border-frblue-300'}">
+                        <button onclick="speakText('${escAttr(item.fr)}', null, null, true, '${item.n} · ${escAttr(item.fr)} ${escAttr(item.ipa)}')" class="w-full text-left">
+                          <div class="flex items-baseline justify-between">
+                            <span class="text-lg font-extrabold text-frblue-800">${item.n}</span>
+                            <span class="text-[11px] font-mono text-slate-500">${item.ipa}</span>
+                          </div>
+                          <div class="text-sm font-bold text-slate-900 mt-1">${item.fr}</div>
+                        </button>
+                        ${irreg ? `<button onclick="openIrregModal('${escAttr(item.fr)}')" class="mt-1.5 px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px] font-bold">⚠️特例</button>` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+
+              <section class="bg-white rounded-2xl border border-frblue-200 p-5 shadow-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h3 class="text-base font-extrabold text-slate-900">🎧 TEF/TCF 备考热身：随机报数听写</h3>
+                    <p class="text-xs text-slate-500">听法语报数，快速点选对应阿拉伯数字</p>
+                  </div>
+                  <div class="text-xs font-bold text-frblue-800 bg-frblue-50 px-3 py-1 rounded-xl">连对：${q.streak} ｜ 最高：${q.best}</div>
+                </div>
+                ${!q.active ? `
+                  <button onclick="startM8NumQuiz()" class="px-4 py-2.5 rounded-xl bg-frblue-800 hover:bg-frblue-900 text-white text-sm font-bold">▶️ 开始随机报数</button>
+                ` : `
+                  <div class="space-y-3">
+                    <button onclick="speakText('${escAttr(q.target.fr)}', null, null, false)" class="px-4 py-2 rounded-xl bg-frblue-100 hover:bg-frblue-200 text-frblue-900 text-xs font-bold">🔊 再听一遍</button>
+                    <div class="grid grid-cols-4 gap-3 max-w-md">
+                      ${q.options.map(o => {
+                        let cls = 'bg-slate-50 hover:bg-frblue-50 border-slate-200 text-slate-900';
+                        if (q.answered) cls = o.n === q.target.n ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-400';
+                        return `<button onclick="answerM8NumQuiz(${o.n})" class="py-3.5 rounded-xl border-2 text-xl font-extrabold transition-all ${cls}">${o.n}</button>`;
+                      }).join('')}
+                    </div>
+                    ${q.answered ? `
+                      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 flex items-center justify-between gap-2">
+                        <span>${q.fb}</span>
+                        <button onclick="startM8NumQuiz()" class="px-3.5 py-1.5 rounded-xl bg-frblue-800 text-white text-xs font-bold">下一个数字 →</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `}
+              </section>
+            </div>
+          ` : state.m8Subtab === 1 ? `
+            <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">40 个高频词音标闪卡</h3>
+                  <p class="text-xs text-slate-500">点击卡片发音，点击「显示/隐藏音标」核对自测结果</p>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="DATA.m8.flashcards.forEach((_,i)=>state.revealedCards.add(i)); renderContent();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">全部显示音标</button>
+                  <button onclick="state.revealedCards.clear(); renderContent();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">全部隐藏</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                ${DATA.m8.flashcards.map((c, idx) => {
+                  const rev = state.revealedCards.has(idx);
+                  return `
+                    <div class="rounded-2xl border border-slate-200 p-3 bg-slate-50/60 flex flex-col justify-between gap-2">
+                      <button onclick="speakText('${escAttr(c.word)}')" class="text-left group">
+                        <div class="text-2xl mb-1">${c.emoji}</div>
+                        <div class="text-sm font-extrabold text-slate-900 group-hover:text-frblue-800">${escAttr(c.word)}</div>
+                        <div class="text-xs text-slate-500">${c.zh}</div>
+                      </button>
+                      <button onclick="toggleFlashcard(${idx})"
+                        class="w-full py-1.5 px-2 rounded-xl text-xs font-mono font-bold transition-colors ${rev ? 'bg-frblue-100 text-frblue-900' : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-100'}">
+                        ${rev ? c.ipa : '点击核对音标 [ ? ]'}
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          ` : `
+            <div class="space-y-6">
+              <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+                <h3 class="text-base font-extrabold text-slate-900 mb-3">20 句日常短句与谚语跟读</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  ${DATA.m8.phrases.map(p => {
+                    const irregList = state.highlightIrregulars ? findIrregularsInSentence(p.fr) : [];
+                    return `
+                      <div class="p-3 rounded-xl bg-slate-50 hover:bg-frblue-50/60 border border-slate-200/80 flex items-start justify-between gap-2 transition-colors">
+                        <button onclick="speakText('${escAttr(p.fr)}')" class="text-left flex-1">
+                          <div class="text-sm font-bold text-slate-900">🔊 ${escAttr(p.fr)}</div>
+                          <div class="text-xs text-slate-500 mt-0.5">${p.zh}</div>
+                        </button>
+                        ${irregList.length ? `<div class="flex flex-col gap-1 shrink-0">${irregList.map(x => `<button onclick="openIrregModal('${escAttr(x.key)}')" class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px] font-bold">⚠️ ${escAttr(x.key)}</button>`).join('')}</div>` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+
+              <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+                <h3 class="text-base font-extrabold text-slate-900 mb-1">18 句高阶绕口令与诗句挑战</h3>
+                <p class="text-xs text-slate-500 mb-3">建议先用顶部「慢速 0.65x」拆解跟读，再切回「正常 1.0x」配合底部录音对比</p>
+                <div class="space-y-2">
+                  ${DATA.m8.twisters.map((t, idx) => {
+                    const irregList = state.highlightIrregulars ? findIrregularsInSentence(t) : [];
+                    return `
+                      <div class="p-3 rounded-xl bg-slate-50 hover:bg-frblue-50/60 border border-slate-200/80 flex items-center justify-between gap-2">
+                        <button onclick="speakText('${escAttr(t.replace(/\s*\(Paul VERLAINE\)/, ''))}')" class="text-left flex-1 text-sm font-semibold text-slate-800">
+                          <span class="inline-block w-6 text-xs font-mono font-bold text-slate-400">${idx + 1}.</span>
+                          ${escAttr(t)}
+                        </button>
+                        ${irregList.length ? `<div class="flex gap-1 shrink-0">${irregList.map(x => `<button onclick="openIrregModal('${escAttr(x.key)}')" class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px] font-bold">⚠️ ${escAttr(x.key)}</button>`).join('')}</div>` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function startIrregQuiz() {
+      const item = IRREG_QUIZ_POOL[Math.floor(Math.random() * IRREG_QUIZ_POOL.length)];
+      const opts = [...item.opts].sort(() => Math.random() - 0.5);
+      state.irregQuiz = { ...state.irregQuiz, active: true, item, opts, answered: false, fb: '' };
+      renderContent();
+    }
+
+    function answerIrregQuiz(choice) {
+      const q = state.irregQuiz;
+      if (q.answered) return;
+      q.answered = true;
+      q.total++;
+      if (choice === q.item.ans) {
+        q.correct++;
+        q.fb = `✅ 排雷成功！${q.item.exp}`;
+      } else {
+        q.fb = `❌ 踩雷啦！正确项是：${q.item.ans}。${q.item.exp}`;
+      }
+      renderContent();
+      speakText(q.item.word, null, null, false);
+    }
+
+    function renderIRREG() {
+      const q = state.irregQuiz;
+      return `
+        <div class="space-y-6">
+          <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs sm:text-sm text-amber-950">
+            <strong>💡 为什么要单独整理破规词？</strong> 法语拼读规则覆盖率超过 90%，但剩下不到 10% 的高频破规词（如 <em>femme, monsieur, des œufs, ville, sept</em>）恰恰是最容易在口语和听力里丢分的地方。
+          </div>
+
+          ${IRREGULAR_GROUPS.map(g => `
+            <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+              <h3 class="text-base font-extrabold text-slate-900 mb-3">${g.title}</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${g.items.map(item => `
+                  <div class="p-3.5 rounded-xl bg-amber-50/40 border border-amber-200/80 flex flex-col justify-between gap-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="text-base font-extrabold text-slate-900">${escAttr(item.display || item.word)}</span>
+                        <span class="ml-1.5 px-2 py-0.5 rounded-lg bg-white border border-amber-200 font-mono text-xs font-bold text-frblue-800">${item.ipa}</span>
+                      </div>
+                      <button onclick="speakText('${escAttr(item.speak || item.word)}', null, null, true, '${escAttr(item.display || item.word)} ${escAttr(item.ipa)}')"
+                        class="px-2.5 py-1 rounded-xl bg-frblue-800 hover:bg-frblue-900 text-white text-xs font-bold shrink-0">
+                        🔊 听读
+                      </button>
+                    </div>
+                    <div class="text-xs text-rose-700 font-medium">❌ ${item.wrong}</div>
+                    <div class="text-xs text-slate-700 leading-relaxed">✅ ${item.reason}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          `).join('')}
+
+          <section class="bg-white rounded-2xl border border-amber-300 p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">⚡ 特例排雷小测（3 选 1）</h3>
+                <p class="text-xs text-slate-500">选出破规词的正确读音与规则，作答后自动朗读</p>
+              </div>
+              <div class="text-xs font-bold text-amber-900 bg-amber-100 px-3 py-1 rounded-xl">排雷：${q.correct} / ${q.total}</div>
+            </div>
+            ${!q.active ? `
+              <button onclick="startIrregQuiz()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold">
+                ▶️ 开始特例排雷
+              </button>
+            ` : `
+              <div class="space-y-3">
+                <div class="text-2xl font-extrabold text-slate-900">${escAttr(q.item.word)}</div>
+                <div class="space-y-2 max-w-xl">
+                  ${q.opts.map(opt => {
+                    let cls = 'bg-slate-50 hover:bg-amber-50 border-slate-200 text-slate-800';
+                    if (q.answered) cls = opt === q.item.ans ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold' : 'bg-slate-50 border-slate-200 text-slate-400';
+                    return `<button onclick="answerIrregQuiz('${escAttr(opt)}')" class="w-full text-left py-2.5 px-4 rounded-xl border-2 text-xs sm:text-sm transition-all ${cls}">${escAttr(opt)}</button>`;
+                  }).join('')}
+                </div>
+                ${q.answered ? `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <span>${q.fb}</span>
+                    <button onclick="startIrregQuiz()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">下一题 →</button>
+                  </div>
+                ` : ''}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       8. NAVIGATION & BOOTSTRAP
+       ========================================================================== */
+    function renderModuleNav() {
+      const nav = document.getElementById('module-nav');
+      if (!nav) return;
+      nav.innerHTML = MODULES.map(m => {
+        const active = state.activeModule === m.id;
+        let cls = '';
+        if (m.special) {
+          cls = active
+            ? 'bg-amber-500 text-white shadow-sm'
+            : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100';
+        } else {
+          cls = active
+            ? 'bg-frblue-800 text-white shadow-sm'
+            : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900';
+        }
+        return `
+          <button onclick="switchModule('${m.id}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 ${cls}">
+            ${m.special ? m.short : `<span class="opacity-80 mr-1">${m.id}</span>${m.short}`}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchModule(id) {
+      state.activeModule = id;
+      state.seqToken++;
+      stopAllAudio();
+      renderModuleNav();
+      renderContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderContent() {
+      const el = document.getElementById('app-content');
+      if (!el) return;
+      const map = {
+        M1: renderM1, M2: renderM2, M3: renderM3, M4: renderM4,
+        M5: renderM5, M6: renderM6, M7: renderM7, M8: renderM8,
+        IRREG: renderIRREG
+      };
+      const meta = MODULES.find(m => m.id === state.activeModule);
+      el.innerHTML = `
+        <div class="mb-5 pb-3 border-b border-slate-200/80">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">${meta.title}</h2>
+        </div>
+        ${renderModuleNotesCard(state.activeModule)}
+        ${map[state.activeModule]()}
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initVoices();
+      if (isExternalSite() && !getSavedApiKey()) {
+        setAudioEngine('local');
+      } else {
+        setAudioEngine('ai');
+      }
+      setSpeed(1.0);
+      renderModuleNav();
+      renderContent();
+    });
+  </script>
+</body>
+</html>
